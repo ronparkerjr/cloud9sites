@@ -83,10 +83,13 @@ function cloud9_events(): array
     if ($path === null || !is_file($path)) {
         return [];
     }
+    $excluded = cloud9_excluded_ips();
     $out = [];
     foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
         $row = json_decode($line, true);
-        if (is_array($row)) {
+        // Events from exempt IPs (Ron's own) never count in the stats,
+        // including any recorded before the exemption was added.
+        if (is_array($row) && !in_array((string)($row['ip'] ?? ''), $excluded, true)) {
             $out[] = $row;
         }
     }
@@ -126,6 +129,50 @@ function cloud9_b64url_decode(string $s): string
 function cloud9_client_ip(): string
 {
     return (string)($_SERVER['REMOTE_ADDR'] ?? '');
+}
+
+/**
+ * IPs exempt from open/click stats (Ron's own connections).
+ * Stored only in the private folder, never in this public repo.
+ * An 'excluded_ips' list in the private config is honoured too.
+ */
+function cloud9_excluded_ips(): array
+{
+    $ips = [];
+    $saved = cloud9_read_json('excluded-ips.json', []);
+    foreach (is_array($saved) ? $saved : [] as $row) {
+        $ip = is_array($row) ? (string)($row['ip'] ?? '') : (string)$row;
+        if ($ip !== '') {
+            $ips[] = $ip;
+        }
+    }
+    $cfg = cloud9_config();
+    foreach ((array)($cfg['excluded_ips'] ?? []) as $ip) {
+        if ((string)$ip !== '') {
+            $ips[] = (string)$ip;
+        }
+    }
+    return array_values(array_unique($ips));
+}
+
+function cloud9_is_excluded_ip(string $ip): bool
+{
+    return $ip !== '' && in_array($ip, cloud9_excluded_ips(), true);
+}
+
+/** Add an IP to the private exemption list. Returns true if it is exempt now. */
+function cloud9_exempt_ip(string $ip): bool
+{
+    if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
+        return false;
+    }
+    if (cloud9_is_excluded_ip($ip)) {
+        return true;
+    }
+    $saved = cloud9_read_json('excluded-ips.json', []);
+    $saved = is_array($saved) ? array_values($saved) : [];
+    $saved[] = ['ip' => $ip, 'added_at' => time()];
+    return cloud9_write_json('excluded-ips.json', $saved);
 }
 
 function cloud9_machine_open(string $ua, string $ip): bool

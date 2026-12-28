@@ -122,6 +122,12 @@ $csrf = (string)$_SESSION['csrf'];
 $notice = '';
 $error = '';
 
+// Anyone signed in here is Ron, so exempt this connection's IP from the
+// open/click stats automatically. Stored privately on the server; this
+// also covers a changed home/mobile IP the next time he signs in.
+$myIp = cloud9_client_ip();
+$myIpExempt = cloud9_exempt_ip($myIp);
+
 // ---- Send a tracked email ----
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'send') {
     if (!hash_equals($csrf, (string)($_POST['csrf'] ?? ''))) {
@@ -294,7 +300,9 @@ foreach ($registry as $r) {
 
 page_head('Open — Cloud 9 Sites');
 echo '<div class="top"><div><h1>Cloud 9 Sites — Open</h1>'
-    . '<p class="sub">Sent mail from hello@cloud9sites.com, live from the mailbox, with open and click statistics.</p></div>'
+    . '<p class="sub">Sent mail from hello@cloud9sites.com, live from the mailbox, with open and click statistics.'
+    . ($myIpExempt ? '<br>Your current IP (' . h($myIp) . ') is exempt — your own opens and clicks are not counted.' : '')
+    . '</p></div>'
     . '<div><a href="/open/?refresh=1">Refresh mailbox</a> · <a href="/open/?logout=1">Sign out</a></div></div>';
 if ($notice !== '') {
     echo '<div class="ok">' . h($notice) . '</div>';
