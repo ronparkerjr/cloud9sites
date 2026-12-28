@@ -119,6 +119,13 @@ section{position:relative}
 .frame .was{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
 .frame::after{content:"";position:absolute;inset:0 auto 0 var(--p);width:4px;margin-left:-2px;background:#fff}
 .knob{position:absolute;z-index:2;left:var(--p);top:50%;width:92px;margin:-26px 0 0 -46px;filter:drop-shadow(0 4px 10px rgb(0 21 44/.45));pointer-events:none}
+.again{position:absolute;z-index:5;left:50%;bottom:clamp(10px,2.2vw,24px);display:flex;align-items:center;gap:10px;min-height:56px;padding:0 28px 0 22px;border:3px solid #fff;border-radius:99px;background:#0055e5;color:#fff;font:600 1.15rem Outfit,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 14px 34px -8px rgb(0 21 44/.7);transform:translate(-50%,14px) scale(.92);opacity:0;visibility:hidden;transition:opacity .3s,transform .4s cubic-bezier(.2,1.500,.4,1),visibility .3s,background .2s}
+.again svg{width:24px;height:24px}
+.rest .again{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.again:focus-visible{outline:3px solid #ffc933;outline-offset:3px}
+@media(hover:hover){.again:hover{background:#0046bd}}
+@media(max-width:560px){.again{min-height:48px;padding:0 18px 0 14px;font-size:1rem;gap:7px}.again svg{width:20px;height:20px}}
+.calm .again{display:none}
 .frame input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:3}
 .frame:focus-within{outline:4px solid var(--blue);outline-offset:4px}
 .tag{position:absolute;z-index:2;bottom:16px;background:var(--navy);color:#fff;font:600 16px/1 var(--head);padding:10px 16px;border-radius:99px;pointer-events:none}

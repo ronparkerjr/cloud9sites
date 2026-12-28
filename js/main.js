@@ -133,13 +133,21 @@ if (frame) {
     frame.style.setProperty('--p', v + '%'); gloom.style.opacity = clamp(v / 45); bright.style.opacity = clamp((100 - v) / 45);
     $('.tag.l').style.opacity = v > 14 ? 1 : 0; $('.tag.r').style.opacity = v < 86 ? 1 : 0;
   };
-  let tick = 0;
-  const glide = (a, b, ms = 1300) => {
-    const id = ++tick, t0 = performance.now(); if (calm) { rng.value = b; return put(b); }
-    const f = t => { if (id !== tick) return; const k = clamp((t - t0) / ms), e = 1 - (1 - k) ** 3; rng.value = mix(a, b, e); put(+rng.value); if (k < 1) requestAnimationFrame(f); };
+  let tick = 0, idle = 0;
+  // "Play again" shows whenever the comparison is standing still
+  const rest = (on, wait = 0) => { clearTimeout(idle); if (on) idle = setTimeout(() => frame.classList.add('rest'), wait); else frame.classList.remove('rest'); };
+  const glide = (a, b, ms = 1300, then = () => rest(true)) => {
+    const id = ++tick, t0 = performance.now(); rest(false); if (calm) { rng.value = b; return put(b); }
+    const f = t => { if (id !== tick) return; const k = clamp((t - t0) / ms), e = 1 - (1 - k) ** 3; rng.value = mix(a, b, e); put(+rng.value); if (k < 1) requestAnimationFrame(f); else then(id); };
     requestAnimationFrame(f);
   };
-  rng.oninput = () => { tick++; put(+rng.value); };
+  rng.oninput = () => { tick++; put(+rng.value); rest(false); rest(true, 450); };
+  // replay: all of the old site, sweep to all of the new one, then settle in between
+  const after = (ms, f) => id => setTimeout(() => { if (id === tick) f(); }, ms);
+  $('.again', frame).onclick = e => {
+    if (!e.detail) rng.focus({ preventScroll: true });
+    glide(+rng.value, 100, 500, after(700, () => glide(100, 0, 2200, after(1100, () => glide(0, 38, 900)))));
+  };
   let cur = 'anchor';
   const show = async k => {
     const [n, d] = D[k]; cur = k;
