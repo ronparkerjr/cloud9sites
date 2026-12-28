@@ -210,7 +210,8 @@ form.ask{background:#fff;color:var(--navy);border-radius:30px;padding:clamp(24px
 footer{position:relative;background:var(--navy);color:#fff;padding-block:70px 40px}
 footer .big{width:100%;margin-block:20px 50px}
 footer .row{justify-content:space-between}
-footer a{display:inline-flex;align-items:center;min-height:44px}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin-inline:-14px;border-radius:99px}
+footer a:hover{background:var(--mist);color:var(--navy);text-decoration:none}
 /* clouds sailing past the night shop, behind it and in front of its base */
 .end form.ask{position:relative;z-index:2}
 .shop .pass{left:0;width:var(--w);top:var(--y);opacity:var(--o,1);animation:pass var(--t) linear var(--s) infinite;will-change:transform}
