@@ -246,7 +246,10 @@ footer .ask :focus-visible{box-shadow:none}
 
 @media(max-width:1240px){.alt{display:none}}
 @media(max-width:1060px){
-  .burger{display:block;margin-left:auto}
+  .burger{display:block}
+  .top .btn{margin-left:auto}
+  .top{gap:10px}
+  .whead>img{top:50%}
   .top nav{display:none;position:absolute;top:calc(100% + 10px);left:0;right:0;background:#fff;border-radius:26px;padding:14px;flex-direction:column;box-shadow:0 24px 50px -20px rgb(0 40 100/.6)}
   .top.open nav{display:flex}
   .top nav a{min-height:54px;font-size:20px}
@@ -261,6 +264,7 @@ footer .ask :focus-visible{box-shadow:none}
   .top{padding-left:20px;gap:10px;inset:10px 12px auto}
   .top .logo img{width:158px}
   .top .btn{display:none}
+  .burger{margin-left:auto}
   .hero{padding-block:108px 40px}
   .hero .wrap,.ba-head,.cast .wrap,.faq .wrap,.end .wrap{grid-template-columns:minmax(0,1fr)}
   .hero h1{margin-bottom:16px}
