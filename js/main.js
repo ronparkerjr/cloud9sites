@@ -271,4 +271,39 @@ if (works.length) $$('.wgrid .picks button').forEach(b => b.onclick = () => {
   works.forEach(w => { w.hidden = b.dataset.f !== 'all' && w.dataset.t !== b.dataset.f; if (!w.hidden) n++; });
   $('#count').textContent = `Showing ${n} projects`;
 });
+
+/* ---------- Work page project viewer ---------- */
+const zoom = $('.zoom');
+if (zoom) {
+  const pic = $('figure img', zoom), big = k => `assets/work/${k}.webp`;
+  let at = 0, list = [];
+  const show = i => {
+    at = (i + list.length) % list.length;
+    const b = list[at], k = b.dataset.k, name = $('b', b).textContent;
+    pic.style.backgroundImage = `url(assets/work/${k}-s.webp)`; // shows while the large one loads
+    pic.src = big(k); pic.alt = `${name} website`;
+    $('b', zoom).textContent = name; $('p span', zoom).textContent = $('span', b).textContent;
+    if (!calm) { pic.style.animation = 'none'; pic.offsetWidth; pic.style.animation = ''; }
+    [1, -1].forEach(d => { new Image().src = big(list[(at + d + list.length) % list.length].dataset.k); });
+  };
+  works.forEach(w => { const b = $('button', w); b.onclick = () => {
+    list = works.filter(x => !x.hidden).map(x => $('button', x)); // stay inside the chosen filter
+    show(list.indexOf(b)); zoom.showModal();
+  }; });
+  $('.back', zoom).onclick = () => show(at - 1);
+  $('.fwd', zoom).onclick = () => show(at + 1);
+  $('.shut', zoom).onclick = () => zoom.close();
+  zoom.addEventListener('click', e => { if (e.target === zoom) zoom.close(); });
+  zoom.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); show(at + d); } });
+  // hold the page still behind the viewer, but still allow pinch-zoom
+  zoom.addEventListener('wheel', e => e.ctrlKey || e.preventDefault(), { passive: false });
+  zoom.addEventListener('touchmove', e => { if (e.touches.length === 1 && (window.visualViewport?.scale || 1) <= 1.05) e.preventDefault(); }, { passive: false });
+  let sx = null, sy = 0;
+  zoom.addEventListener('touchstart', e => { sx = e.touches.length === 1 ? e.touches[0].clientX : null; sy = e.touches[0].clientY; }, { passive: true });
+  zoom.addEventListener('touchend', e => {
+    if (sx === null || (window.visualViewport?.scale || 1) > 1.05) return; // leave pinch-zoomed panning alone
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(at + (dx < 0 ? 1 : -1));
+  });
+}
 })();
