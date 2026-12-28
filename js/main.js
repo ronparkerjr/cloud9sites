@@ -275,6 +275,16 @@ if (stars) {
 /* ---------- Scroll loop: header, altitude, sky ---------- */
 const ask = $('.ask'), live = $$('[data-night]'), altN = $('.alt span'), bar = $('.bar'), contact = $('.end');
 let night = 0, height = 2.3;
+// menu: mark the section on screen. Home covers everything above the forecast; at the form nothing is marked
+const links = $$('.top nav a'), marks = $('.hero') ? links.filter(a => a.hash && a.hash !== '#main').map(a => [$(a.hash), a]) : [];
+let lit = null;
+const spy = H => {
+  if (!marks.length) return;
+  let now = links[0]; for (const [s, a] of marks) if (s.getBoundingClientRect().top < H * .45) now = a;
+  if (contact && contact.getBoundingClientRect().top < H * .45) now = null;
+  if (now === lit) return; lit = now;
+  links.forEach(a => a === now ? a.setAttribute('aria-current', a === links[0] ? 'page' : 'true') : a.removeAttribute('aria-current'));
+};
 const loop = () => {
   requestAnimationFrame(loop);
   const y = scrollY, H = innerHeight;
@@ -291,6 +301,7 @@ const loop = () => {
     const end = contact ? contact.offsetTop : root.scrollHeight - H, n = Math.round(1 + 8 * clamp(y / Math.max(1, end - H * .3)));
     if (altN.textContent !== 'Cloud ' + n) altN.textContent = 'Cloud ' + n;
   }
+  spy(H);
   if (bar) bar.classList.toggle('on', y > H * .9 && (!contact || contact.getBoundingClientRect().top > H * .7));
   if (ask && (innerWidth <= 820 || H <= 520)) { const r = ask.getBoundingClientRect(); pause.classList.toggle('tuck', r.top < H - 20 && r.bottom > H - 70); } // never cover the form
   fly(); glider();

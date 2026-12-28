@@ -51,7 +51,11 @@ section{position:relative}
 .top nav{display:flex;gap:4px;margin-left:auto}
 .top nav a,.top .btn{white-space:nowrap;flex:none}
 .top nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;font:500 17px/1 var(--head);border-radius:99px}
-@media(hover:hover){.top nav a:hover{background:var(--mist)}}
+/* underline in the consultation button's blue: hovered item, and the page or section you are in */
+.top nav span{position:relative;padding-block:8px}
+.top nav span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:var(--blue);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.top nav [aria-current] span::after,.top nav a:focus-visible span::after{transform:none}
+@media(hover:hover){.top nav a:hover{background:var(--mist)}.top nav a:hover span::after{transform:none}}
 .top .btn{min-height:48px;padding:10px 22px;font-size:17px}
 .burger{display:none;border:0;background:var(--mist);border-radius:99px;min-height:48px;padding:0 20px;font:600 17px/1 var(--head)}
 
