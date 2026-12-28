@@ -226,7 +226,12 @@ footer .ask :focus-visible{box-shadow:none}
 /* off the right edge, then back in from the left; the delay starts it on the right */
 @keyframes sail{from{transform:translateX(-104vw)}to{transform:translateX(34vw)}}
 .wgrid .bank{top:-130px;height:130px;overflow:hidden;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent calc(100% - 4px));mask:linear-gradient(#000 calc(100% - 26px),transparent calc(100% - 4px))}
-.wgrid .bank img{transform:none;top:-3vw}
+/* a repeating row of clouds; sliding by exactly eight loops without a seam */
+.roll{--c:max(14vw,270px);display:flex;width:calc(var(--c)*18);animation:roll 155s linear infinite;will-change:transform}
+.roll i{flex:none;width:var(--c)}
+.roll img{position:relative!important;left:-24%!important;width:150%!important;transform:none!important;margin-top:-10%}
+.roll i:nth-child(4n+2) img{margin-top:-2.5%}.roll i:nth-child(4n+3) img{margin-top:-25%}.roll i:nth-child(4n) img{margin-top:-6%}
+@keyframes roll{from{transform:translateX(calc(var(--c)*-9))}to{transform:translateX(calc(var(--c)*-1))}}
 .wgrid .bank::after{inset:auto 0 0;height:70px}
 .wgrid{margin-top:-2px;padding-block:22px 130px}
 .wgrid .picks{justify-content:flex-start;margin:0 0 26px}
