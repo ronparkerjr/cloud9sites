@@ -211,6 +211,18 @@ footer{position:relative;background:var(--navy);color:#fff;padding-block:70px 40
 footer .big{width:100%;margin-block:20px 50px}
 footer .row{justify-content:space-between}
 footer a{display:inline-flex;align-items:center;min-height:44px}
+/* clouds sailing past the night shop, behind it and in front of its base */
+.end form.ask{position:relative;z-index:2}
+.shop .pass{left:0;width:var(--w);top:var(--y);opacity:var(--o,1);animation:pass var(--t) linear var(--s) infinite;will-change:transform}
+.p1{--w:52%;--y:12%;--o:.8;--t:44s;--s:-17s}
+.p2{--w:74%;--y:30%;--o:.9;--t:34s;--s:-2s}
+.p3{--w:60%;--y:24%;--o:.75;--t:39s;--s:-31s}
+.p4{--w:62%;--y:66%;--t:25s;--s:-9s}
+.p5{--w:78%;--y:58%;--t:25s;--s:-21.5s}
+@keyframes pass{from{transform:translateX(calc(-100% - 50vw))}to{transform:translateX(100vw)}}
+.end .shop .f{animation:sway 6s ease-in-out infinite alternate}
+.end .shop .b{animation:sway 8s ease-in-out infinite alternate-reverse}
+@keyframes sway{from{transform:translateX(-5%)}to{transform:translateX(5%)}}
 footer :focus-visible,.end :focus-visible,.svc :focus-visible{outline-color:#fff;box-shadow:0 0 0 6px var(--navy)}
 footer .ask :focus-visible{box-shadow:none}
 
@@ -254,7 +266,7 @@ footer .ask :focus-visible{box-shadow:none}
 .calm .stage{position:static;height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:50px 30px;max-width:1240px;margin:auto;padding:80px var(--gut) 220px}
 .calm .fly{position:static;visibility:visible;width:auto;margin:0}
 .calm .words{grid-column:1/-1;height:auto}
-.calm .puff,.calm .hop{display:none}
+.calm .puff,.calm .hop,.calm .pass{display:none}
 
 @media(max-width:1240px){.alt{display:none}}
 @media(max-width:1320px){.top{gap:16px}.top nav{gap:0}.top nav a{padding:0 11px}}
