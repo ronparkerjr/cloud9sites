@@ -234,6 +234,7 @@ if (ask) ask.onsubmit = async e => {
   if (data.get('website')) return; // spam trap
   if (CONFIG.formEndpoint) {
     btn.disabled = true; say.textContent = 'Sending…';
+    const slow = setTimeout(() => say.textContent = 'Still sending. Please keep this page open for a moment.', 6000);
     data.delete('website');
     data.set('_subject', 'Free consultation request: ' + (data.get('business') || data.get('name')));
     data.set('_template', 'table');
@@ -243,7 +244,7 @@ if (ask) ask.onsubmit = async e => {
       if (!r.ok || String(j.success) !== 'true') throw 0; // FormSubmit can answer 200 with success "false"
       ask.reset(); say.textContent = 'Thank you. Your request is on its way and we’ll be in touch.';
     } catch { say.textContent = `That didn’t send. Please email us at ${CONFIG.email}.`; }
-    btn.disabled = false; return;
+    clearTimeout(slow); btn.disabled = false; return;
   }
   const f = k => data.get(k) || '-';
   const body = `Name: ${f('name')}\nBusiness: ${f('business')}\nEmail: ${f('email')}\nPhone: ${f('phone')}\nNeeds: ${f('need')}\n\n${f('message')}`;
