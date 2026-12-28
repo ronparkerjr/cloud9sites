@@ -3,7 +3,7 @@
 /* ---------- Settings you can change ---------- */
 const CONFIG = {
   email: 'hello@cloud9sites.com', // where project requests go
-  formEndpoint: 'https://formsubmit.co/ajax/hello@cloud9sites.com' // submissions go to hello@cloud9sites.com via FormSubmit
+  formEndpoint: 'https://formsubmit.co/ajax/5bf0a57fcc8e82c3c87b1fdf62d1b352' // submissions go to hello@cloud9sites.com via FormSubmit
 };
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];

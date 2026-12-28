@@ -171,7 +171,7 @@ function cloud9_password_ok(array $cfg, string $password): bool
     // Format: pbkdf2$iterations$salt_hex$hash_hex
     $parts = explode('$', $stored);
     if (count($parts) === 4 && $parts[0] === 'pbkdf2') {
-        $calc = hash_pbkdf2('sha256', $password, hex2bin($parts[2]), (int)$parts[1], 64);
+        $calc = substr(hash_pbkdf2('sha256', $password, hex2bin($parts[2]), (int)$parts[1], 0), 0, strlen($parts[3]));
         return hash_equals($parts[3], $calc);
     }
     if ($stored !== '' && str_starts_with($stored, '$2y$')) {
