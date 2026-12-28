@@ -125,7 +125,8 @@ if (frame) {
     haz: ['HazWaste Solutions', 'One clear promise at the top, with the quote request right underneath it.'],
     estate: ['Estate Alley Group', 'Listings, home values and consultations are now one click from the top.'],
     tb: ['Teaching Believers', 'A warmer welcome, with the books and the author front and center.'],
-    wff: ['Westerville Fire Fighters Memorial', 'Readable type and clear navigation, with an easy way to donate.']
+    wff: ['Westerville Fire Fighters Memorial', 'Readable type and clear navigation, with an easy way to donate.'],
+    anchor: ['Anchor of Hope Church', 'A warmer welcome, with service times, the address and a way to watch online right at the top.']
   };
   const rng = $('input', frame), was = $('.was', frame), now = $('.now', frame), gloom = $('.gloom'), bright = $('.bright');
   const put = v => {
@@ -139,7 +140,7 @@ if (frame) {
     requestAnimationFrame(f);
   };
   rng.oninput = () => { tick++; put(+rng.value); };
-  let cur = 'timber';
+  let cur = 'anchor';
   const show = async k => {
     const [n, d] = D[k]; cur = k;
     $$('.ba .picks button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
