@@ -208,7 +208,9 @@ summary::after{content:"";flex:none;width:13px;height:13px;border:solid var(--bl
 details p{padding:0 40px 28px 0;max-width:38em}
 
 /* contact */
-.end{padding-block:max(210px,20vw + 10px) 90px;color:#fff;min-height:100svh;overflow:clip}
+/* a shallower cloud edge above the form, so the form sits near the top of its section */
+.faq .bank .roll{--c:max(15vw,230px);--n:8;animation-duration:155s}
+.end{padding-block:max(150px,9vw + 40px) 90px;color:#fff;min-height:100svh;overflow:clip}
 .stars{position:absolute;inset:0;width:100%;height:100%}
 .end .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px 70px;align-items:start}
 .end h2{font-size:clamp(42px,5.6vw,88px);margin-bottom:22px;overflow-wrap:anywhere}
@@ -423,7 +425,7 @@ footer .ask :focus-visible{box-shadow:none}
   .svc li{padding-block:20px}
   .path{padding-block:130px max(230px,20vw + 50px)}
   .faq{padding-block:70px 150px}
-  .end{padding-block:max(220px,20vw + 20px) 70px}
+  .end{padding-block:max(140px,9vw + 30px) 70px}
   .whead{padding:80px 0 112px}.whead h1{font-size:36px;margin-bottom:6px}
   .bar{display:none}.pause{bottom:12px;left:auto;right:12px}
   footer{padding-block:50px 70px}footer .big{max-width:420px;margin-block:0 24px}

@@ -49,10 +49,31 @@ if (nameIn) {
   bizField.oninput = () => setName(bizField.value, bizField);
   $('.name').onsubmit = e => { e.preventDefault(); goAsk(); };
 }
-const goAsk = () => {
-  $('#contact').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
-  $('#f-name').focus({ preventScroll: true });
-};
+/* Every consultation button goes straight to the form and holds it there while the page settles,
+   until the visitor scrolls, taps or types. A long smooth scroll could be cut short partway. */
+function goAsk() {
+  const form = $('form.ask'), until = performance.now() + 2500, evs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  let on = true; const stop = () => { on = false; evs.forEach(v => removeEventListener(v, stop, true)); };
+  evs.forEach(v => addEventListener(v, stop, { capture: true, passive: true }));
+  if (matchMedia('(hover:hover)').matches) $('#f-name').focus({ preventScroll: true });
+  const hold = () => {
+    if (!on) return;
+    const d = form.getBoundingClientRect().top - (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) - 4;
+    if (Math.abs(d) > 1) scrollBy({ top: d, behavior: 'instant' });
+    if (performance.now() < until) requestAnimationFrame(hold); else stop();
+  };
+  hold();
+}
+if ($('form.ask')) {
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[href$="#contact"]');
+    if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.pathname.replace(/index\.html$/, '') !== location.pathname.replace(/index\.html$/, '')) return;
+    e.preventDefault(); if (location.hash !== '#contact') history.pushState(null, '', '#contact');
+    setTimeout(goAsk);   // after the project viewer has closed
+  });
+  addEventListener('hashchange', () => { if (location.hash === '#contact') goAsk(); });
+  if (location.hash === '#contact' && performance.getEntriesByType('navigation')[0]?.type === 'navigate') { goAsk(); addEventListener('load', goAsk); }
+}
 
 /* ---------- Flight through the portfolio ---------- */
 const flight = $('.flight'), stage = $('.stage'), sites = $$('.site'); // sites: in flight order
