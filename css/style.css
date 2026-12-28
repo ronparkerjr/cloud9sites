@@ -49,6 +49,7 @@ section{position:relative}
 .top:focus-within{transform:none}
 .top .logo img{width:196px;height:auto}
 .top nav{display:flex;gap:4px;margin-left:auto}
+.top nav a,.top .btn{white-space:nowrap;flex:none}
 .top nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;font:500 17px/1 var(--head);border-radius:99px}
 .top nav a:hover{background:var(--mist)}
 .top .btn{min-height:48px;padding:10px 22px;font-size:17px}
@@ -245,14 +246,17 @@ footer .ask :focus-visible{box-shadow:none}
 .calm .puff,.calm .hop{display:none}
 
 @media(max-width:1240px){.alt{display:none}}
-@media(max-width:1060px){
+@media(max-width:1320px){.top{gap:16px}.top nav{gap:0}.top nav a{padding:0 11px}}
+@media(max-width:1200px){
   .burger{display:block}
   .top .btn{margin-left:auto}
   .top{gap:10px}
   .whead>img{top:50%}
   .top nav{display:none;position:absolute;top:calc(100% + 10px);left:0;right:0;background:#fff;border-radius:26px;padding:14px;flex-direction:column;box-shadow:0 24px 50px -20px rgb(0 40 100/.6)}
   .top.open nav{display:flex}
-  .top nav a{min-height:54px;font-size:20px}
+  .top nav a{padding:0 14px;min-height:54px;font-size:20px}
+}
+@media(max-width:1060px){
   .steps{grid-template-columns:repeat(2,minmax(0,1fr));height:auto}
   .steps li:nth-child(n){margin-top:0}.stairs svg{display:none}
   .works{grid-template-columns:repeat(2,minmax(0,1fr))}
