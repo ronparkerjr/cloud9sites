@@ -317,6 +317,34 @@ footer .ask :focus-visible{box-shadow:none}
   .zoom figcaption{flex-direction:column;align-items:flex-start}
 }
 @media(max-height:500px){.zoom{padding:10px}.zoom figure{width:min(1280px,(100svh - 110px)*1.857)}.zoom figcaption{margin-top:10px}}
+/* service pages */
+.crumbs ol{display:flex;flex-wrap:wrap;gap:0 10px;font:500 16px/1.3 var(--head);margin-bottom:10px}
+.crumbs li{display:flex;align-items:center;min-height:44px}
+.crumbs li+li::before{content:"/";margin-right:10px}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+.sv~.solid{margin-top:-1px}
+.sv h1{max-width:13em}.sv .row{margin-top:26px}
+.sv-about .wrap,.sv-area .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px 80px;align-items:start}
+.sv-about .lead,.sv-area .lead{display:grid;gap:18px}
+.sv-about{padding-block:50px 90px}.sv-inc,.sv-work{padding-bottom:110px}
+.sv-inc ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 50px;margin-top:44px}
+.sv-inc li{border-top:4px solid var(--cyan);padding-top:20px}
+.sv-inc h3{font-size:25px;margin-bottom:8px}
+.sv-work .row{justify-content:space-between;margin-bottom:34px}
+.sv-area{background:linear-gradient(#d5f1fd,#f1faff);padding-block:90px}
+.sv-area+.faq{padding-block:100px}
+.sv-more{padding-bottom:110px}
+.sv-more ul{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.sv-more a{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:99px;background:var(--mist);text-decoration:none;font:500 18px/1.2 var(--head)}
+@media(hover:hover){.sv-more a:hover{background:#c9ecfd}}
+.svc h3 a{display:inline-block;padding-block:6px;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:rgb(255 255 255/.45)}
+@media(hover:hover){.svc h3 a:hover{text-decoration-color:#fff}}
+.end .lead a{display:inline-block;color:#fff;font-weight:600;white-space:nowrap}
+footer address{font-style:normal;font-size:20px;margin-bottom:14px}
+footer nav.row{margin-bottom:6px}
+@media(max-width:900px){.sv-about .wrap,.sv-area .wrap{grid-template-columns:minmax(0,1fr)}.sv-inc ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.sv-inc ul{grid-template-columns:minmax(0,1fr);gap:30px}.sv-inc,.sv-work,.sv-more{padding-bottom:80px}.sv .row .btn{width:100%}}
+
 .next{background:var(--blue);color:#fff;padding-block:100px;text-align:center}
 .next .wrap{display:grid;justify-items:center;gap:28px}
 

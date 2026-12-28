@@ -277,7 +277,7 @@ const ask = $('.ask'), live = $$('[data-night]'), altN = $('.alt span'), bar = $
 let night = 0, height = 2.3;
 // menu: mark the section on screen. Home covers everything above the forecast; at the form nothing is marked
 const links = $$('.top nav a'), marks = $('.hero') ? links.filter(a => a.hash && a.hash !== '#main').map(a => [$(a.hash), a]) : [];
-let lit = null;
+let lit;
 const spy = H => {
   if (!marks.length) return;
   let now = links[0]; for (const [s, a] of marks) if (s.getBoundingClientRect().top < H * .45) now = a;
@@ -314,7 +314,9 @@ const rest = new IntersectionObserver(es => es.forEach(e => e.target.classList.t
 $$('.roll, .shop, .whead').forEach(e => rest.observe(e.className === 'roll' ? e.closest('section') : e));
 
 /* ---------- Preselect a service, then the form ---------- */
-$$('[data-need]').forEach(a => a.addEventListener('click', () => { const s = $('#f-need'); if (s) s.value = a.dataset.need; }));
+$$('[data-need]').forEach(a => a.addEventListener('click', () => { const s = $('#f-need'); if (s) s.value = a.dataset.need; else try { sessionStorage.setItem('need', a.dataset.need); } catch {} }));
+// arriving from a service page: choose that service in the form
+try { const n = sessionStorage.getItem('need'); if (n && $('#f-need')) { $('#f-need').value = n; sessionStorage.removeItem('need'); } } catch {}
 if (ask) ask.onsubmit = async e => {
   e.preventDefault();
   const say = $('.done'), data = new FormData(ask), btn = $('button', ask);
