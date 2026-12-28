@@ -218,7 +218,7 @@ if (stars) {
 }
 
 /* ---------- Scroll loop: header, altitude, sky ---------- */
-const live = $$('[data-night]'), altN = $('.alt span'), bar = $('.bar'), contact = $('#contact');
+const ask = $('.ask'), live = $$('[data-night]'), altN = $('.alt span'), bar = $('.bar'), contact = $('#contact');
 let night = 0, height = 2.3;
 const loop = () => {
   requestAnimationFrame(loop);
@@ -237,13 +237,18 @@ const loop = () => {
     if (altN.textContent !== 'Cloud ' + n) altN.textContent = 'Cloud ' + n;
   }
   if (bar) bar.classList.toggle('on', y > H * .9 && (!contact || contact.getBoundingClientRect().top > H * .7));
+  if (ask && (innerWidth <= 820 || H <= 520)) { const r = ask.getBoundingClientRect(); pause.classList.toggle('tuck', r.top < H - 20 && r.bottom > H - 70); } // never cover the form
   fly(); glider();
 };
+
 loop();
+
+/* ---------- Rest animations that are off screen ---------- */
+const rest = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '300px' });
+$$('.roll, .shop, .whead').forEach(e => rest.observe(e.className === 'roll' ? e.closest('section') : e));
 
 /* ---------- Preselect a service, then the form ---------- */
 $$('[data-need]').forEach(a => a.addEventListener('click', () => { const s = $('#f-need'); if (s) s.value = a.dataset.need; }));
-const ask = $('.ask');
 if (ask) ask.onsubmit = async e => {
   e.preventDefault();
   const say = $('.done'), data = new FormData(ask), btn = $('button', ask);

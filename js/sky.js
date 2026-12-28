@@ -83,7 +83,11 @@ const size = () => {
   const w = Math.max(2, Math.round(Math.min(innerWidth, 1700) * q)), h = Math.round(w * innerHeight / innerWidth);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); dirty = true;
 };
-addEventListener('resize', size); size();
+let rw = innerWidth, rh = innerHeight;
+addEventListener('resize', () => { // a phone's address bar sliding away is not worth a redraw
+  if (innerWidth === rw && Math.abs(innerHeight - rh) < 130) return;
+  rw = innerWidth; rh = innerHeight; size();
+}); size();
 addEventListener('pointermove', e => {
   if (e.pointerType === 'touch') return;
   m.tx = (2 * e.clientX - innerWidth) / innerHeight; m.ty = 1 - 2 * e.clientY / innerHeight; m.tk = 1;
