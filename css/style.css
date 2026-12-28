@@ -115,7 +115,7 @@ section{position:relative}
 .ba .picks button{position:relative}
 .ba .picks button::before,.ba .picks button::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:4px;border-radius:9px;transform:scaleX(0);transform-origin:0 50%}
 .ba .picks button::before{background:rgb(255 255 255/.28)}
-.ba .picks button::after{background:var(--sun)}
+.ba .picks button::after{background:#8fe3ff}
 .ba .picks [aria-pressed=true]::before,.ba .picks [aria-pressed=true]::after{transform:none;transition:transform .45s cubic-bezier(.2,.8,.3,1)}
 .ba .picks.playing [aria-pressed=true]::after{transition:none;animation:fill 5.2s linear both}
 @keyframes fill{from{transform:scaleX(0)}to{transform:none}}
@@ -144,7 +144,7 @@ section{position:relative}
 .picks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:34px 0 26px}
 .picks button{min-height:48px;padding:0 20px;border-radius:99px;border:0;background:var(--mist);font:500 17px/1.2 var(--head)}
 @media(hover:hover){.picks button:hover{background:#c9ecfd}}
-.picks button[aria-pressed=true]{background:var(--navy);color:#fff}
+.picks button[aria-pressed=true]{background:var(--blue);color:#fff}
 .say{text-align:center;display:grid;justify-items:center;gap:20px}
 
 /* forecast */
