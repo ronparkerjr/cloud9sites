@@ -135,7 +135,7 @@ if (frame) {
   };
   let tick = 0, idle = 0;
   // "Play again" shows whenever the comparison is standing still
-  const rest = (on, wait = 0) => { clearTimeout(idle); if (on) idle = setTimeout(() => frame.classList.add('rest'), wait); else frame.classList.remove('rest'); };
+  const rest = (on, wait = 0) => { clearTimeout(idle); if (on) idle = setTimeout(() => { frame.classList.add('rest'); $('.ba .picks').classList.remove('playing'); }, wait); else frame.classList.remove('rest'); };
   const glide = (a, b, ms = 1300, then = () => rest(true)) => {
     const id = ++tick, t0 = performance.now(); rest(false); if (calm) { rng.value = b; return put(b); }
     const f = t => { if (id !== tick) return; const k = clamp((t - t0) / ms), e = 1 - (1 - k) ** 3; rng.value = mix(a, b, e); put(+rng.value); if (k < 1) requestAnimationFrame(f); else then(id); };
@@ -154,7 +154,7 @@ if (frame) {
   const setWas = k => { was.src = `assets/work/${k}-before.webp`; was.alt = `${D[k][0]} website before the redesign`; };
   const setNow = k => { now.src = `assets/work/${k}-after.webp`; now.alt = `${D[k][0]} website after the redesign`; };
   const show = async k => {
-    const id = ++tick; rest(false); name(k); setWas(k); setNow(k);
+    const id = ++tick; rest(false); picks.classList.remove('playing'); name(k); setWas(k); setNow(k);
     try { await Promise.all([was.decode(), now.decode()]); } catch {}
     if (id === tick) glide(96, 38);
   };
@@ -166,12 +166,14 @@ if (frame) {
   const fetchPair = k => Promise.all(['before', 'after'].map(s => { const i = new Image(); i.src = `assets/work/${k}-${s}.webp`; return i.decode().catch(() => {}); }));
   const play = async () => {
     const from = keys.indexOf(cur), order = keys.map((_, i) => keys[(from + i) % keys.length]);
+    picks.classList.remove('playing'); void picks.offsetWidth; picks.classList.add('playing');   // the underline fills as each project plays
     await sweep(+rng.value, 100, 500);
     for (let i = 0; i < order.length; i++) {
       const next = order[(i + 1) % order.length], got = fetchPair(next);
       await hold(900); await sweep(100, 0, 1900); await hold(1500); await ready();
       const id = tick; await got; if (id !== tick) return;
       // the next old site slides in over this new one
+      if (i === order.length - 1) picks.classList.remove('playing');
       name(next); setWas(next); try { await was.decode(); } catch {} if (id !== tick) return;
       await sweep(0, 100, 900); setNow(next); await hold(60);
     }

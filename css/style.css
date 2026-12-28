@@ -112,6 +112,13 @@ section{position:relative}
 .ba-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 60px;align-items:end;margin-bottom:86px}
 /* the project buttons and the whole picture fit on one screen together */
 .ba .picks{position:relative;z-index:2;margin:0 0 24px}
+.ba .picks button{position:relative}
+.ba .picks button::before,.ba .picks button::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:4px;border-radius:9px;transform:scaleX(0);transform-origin:0 50%}
+.ba .picks button::before{background:rgb(255 255 255/.28)}
+.ba .picks button::after{background:var(--sun)}
+.ba .picks [aria-pressed=true]::before,.ba .picks [aria-pressed=true]::after{transform:none;transition:transform .45s cubic-bezier(.2,.8,.3,1)}
+.ba .picks.playing [aria-pressed=true]::after{transition:none;animation:fill 5.2s linear both}
+@keyframes fill{from{transform:scaleX(0)}to{transform:none}}
 .ba .say{margin-top:36px}
 @media(min-width:1200px) and (max-width:2099px){.ba .picks{gap:6px}.ba .picks button{font-size:15.5px;padding:0 12px}}
 .cmp{position:relative;max-width:clamp(560px,calc((100svh - 230px)*1.6),1120px);margin-inline:auto}
@@ -381,6 +388,7 @@ footer .ask :focus-visible{box-shadow:none}
   .picks::-webkit-scrollbar{display:none}
   .picks button{flex:none}
   .wgrid .picks,.ba .picks{margin-bottom:18px}
+  .ba .picks button::before,.ba .picks button::after{left:20px;right:20px}
 }
 
 /* phones held sideways: short screens need tighter spacing, not desktop spacing */
