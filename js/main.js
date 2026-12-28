@@ -55,7 +55,7 @@ const goAsk = () => {
 };
 
 /* ---------- Flight through the portfolio ---------- */
-const flight = $('.flight'), stage = $('.stage');
+const flight = $('.flight'), stage = $('.stage'), sites = $$('.site'); // sites: in flight order
 let items = [], stops = 0;
 const GAP = 1600, P = 900;
 if (flight && !calm) {
@@ -120,12 +120,12 @@ const fly = () => {
 const frame = $('.frame');
 if (frame) {
   const D = {
-    timber: ['Maine Timber Frames', 'The barn raising moved out of a small slideshow and now fills the page.', 'https://ronparkerjr.github.io/mainetimberframes/'],
-    cedar: ['Cedar Construction Group', 'The home is brighter, the headline is readable and the estimate button stands out.', 'https://cedarconstructiongroup.your-wonderful-website.com/'],
-    haz: ['HazWaste Solutions', 'One clear promise at the top, with the quote request right underneath it.', 'https://hazwastesolutions.your-wonderful-website.com/'],
-    estate: ['Estate Alley Group', 'Listings, home values and consultations are now one click from the top.', 'https://seewhatworks.com/'],
-    tb: ['Teaching Believers', 'A warmer welcome, with the books and the author front and center.', 'https://teachingbelievers.com/'],
-    wff: ['Westerville Fire Fighters Memorial', 'Readable type and clear navigation, with an easy way to donate.', 'https://wffmemorial.org/']
+    timber: ['Maine Timber Frames', 'The barn raising moved out of a small slideshow and now fills the page.'],
+    cedar: ['Cedar Construction Group', 'The home is brighter, the headline is readable and the estimate button stands out.'],
+    haz: ['HazWaste Solutions', 'One clear promise at the top, with the quote request right underneath it.'],
+    estate: ['Estate Alley Group', 'Listings, home values and consultations are now one click from the top.'],
+    tb: ['Teaching Believers', 'A warmer welcome, with the books and the author front and center.'],
+    wff: ['Westerville Fire Fighters Memorial', 'Readable type and clear navigation, with an easy way to donate.']
   };
   const rng = $('input', frame), was = $('.was', frame), now = $('.now', frame), gloom = $('.gloom'), bright = $('.bright');
   const put = v => {
@@ -139,16 +139,21 @@ if (frame) {
     requestAnimationFrame(f);
   };
   rng.oninput = () => { tick++; put(+rng.value); };
+  let cur = 'timber';
   const show = async k => {
-    const [n, d, u] = D[k];
+    const [n, d] = D[k]; cur = k;
     $$('.ba .picks button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
     was.src = `assets/work/${k}-before.webp`; now.src = `assets/work/${k}-after.webp`;
     was.alt = `${n} website before the redesign`; now.alt = `${n} website after the redesign`;
-    $('#ba-text').textContent = d; $('#ba-link').href = u; $('#ba-link').textContent = `Visit ${n}`;
+    $('#ba-text').textContent = d;
     try { await Promise.all([was.decode(), now.decode()]); } catch {}
     glide(96, 38);
   };
   $$('.ba .picks button').forEach(b => b.onclick = () => show(b.dataset.k));
+  $('#ba-link').onclick = () => {
+    const ks = $$('.ba .picks button').map(b => b.dataset.k);
+    view(ks.map(k => ({ k, n: D[k][0], t: D[k][1] })), ks.indexOf(cur));
+  };
   put(50);
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); glide(96, 38, 1900); } }, { threshold: .5 }).observe(frame);
 }
@@ -272,24 +277,28 @@ if (works.length) $$('.wgrid .picks button').forEach(b => b.onclick = () => {
   $('#count').textContent = `Showing ${n} projects`;
 });
 
-/* ---------- Work page project viewer ---------- */
+/* ---------- Project viewer (both pages) ---------- */
 const zoom = $('.zoom');
+let view = () => {}; // view(list of { k: image, n: name, t: text }, which one to open)
 if (zoom) {
   const pic = $('figure img', zoom), big = k => `assets/work/${k}.webp`;
   let at = 0, list = [];
   const show = i => {
     at = (i + list.length) % list.length;
-    const b = list[at], k = b.dataset.k, name = $('b', b).textContent;
+    const { k, n, t } = list[at];
     pic.style.backgroundImage = `url(assets/work/${k}-s.webp)`; // shows while the large one loads
-    pic.src = big(k); pic.alt = `${name} website`;
-    $('b', zoom).textContent = name; $('p span', zoom).textContent = $('span', b).textContent;
+    pic.src = big(k); pic.alt = `${n} website`;
+    $('b', zoom).textContent = n; $('p span', zoom).textContent = t;
     if (!calm) { pic.style.animation = 'none'; pic.offsetWidth; pic.style.animation = ''; }
-    [1, -1].forEach(d => { new Image().src = big(list[(at + d + list.length) % list.length].dataset.k); });
+    [1, -1].forEach(d => { new Image().src = big(list[(at + d + list.length) % list.length].k); });
   };
-  works.forEach(w => { const b = $('button', w); b.onclick = () => {
-    list = works.filter(x => !x.hidden).map(x => $('button', x)); // stay inside the chosen filter
-    show(list.indexOf(b)); zoom.showModal();
-  }; });
+  view = (l, i) => { list = l; show(i); zoom.showModal(); };
+  const opens = (all, shown = () => true) => all.forEach(b => b.onclick = () => {
+    const now = all.filter(shown); view(now.map(x => x.dataset), now.indexOf(b));
+  });
+  opens($$('.works button'), b => !b.closest('li').hidden); // stay inside the chosen filter
+  opens(sites);
+  $('figcaption .btn', zoom).addEventListener('click', () => zoom.close());
   $('.back', zoom).onclick = () => show(at - 1);
   $('.fwd', zoom).onclick = () => show(at + 1);
   $('.shut', zoom).onclick = () => zoom.close();
