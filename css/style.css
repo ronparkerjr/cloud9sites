@@ -222,8 +222,9 @@ footer .ask :focus-visible{box-shadow:none}
 .whead{padding:118px 0 128px;background:linear-gradient(#00b9ef,#bfeaff calc(100% - 72px),#fff calc(100% - 30px));overflow:clip}
 .whead .wrap{position:relative;z-index:1}
 .whead h1{font-size:clamp(40px,4.8vw,80px);margin-bottom:12px}
-.whead>img{position:absolute;max-width:none;width:36vw;min-width:380px;right:-3vw;top:50px;animation:sail 20s ease-in-out infinite alternate;will-change:transform}
-@keyframes sail{from{transform:translate(-5vw,8px)}to{transform:translate(20vw,-10px)}}
+.whead>img{position:absolute;max-width:none;width:36vw;min-width:380px;right:-3vw;top:50px;animation:sail 50s linear -36s infinite;will-change:transform}
+/* off the right edge, then back in from the left; the delay starts it on the right */
+@keyframes sail{from{transform:translateX(-104vw)}to{transform:translateX(34vw)}}
 .wgrid .bank{top:-130px;height:130px;overflow:hidden;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent calc(100% - 4px));mask:linear-gradient(#000 calc(100% - 26px),transparent calc(100% - 4px))}
 .wgrid .bank img{transform:none;top:-3vw}
 .wgrid .bank::after{inset:auto 0 0;height:70px}
