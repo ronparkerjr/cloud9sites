@@ -74,11 +74,13 @@ if (flight && !calm) {
     if (o && e.target.matches(':focus-visible')) scrollTo({ top: flight.offsetTop + o.i / stops * (flight.offsetHeight - innerHeight), behavior: 'instant' });
   });
 }
-let fp = -1;
+let fp = -1, lastFly = 0;
+const DRIFT = 2.6; // cloud drift, in % of screen width per second (distant clouds move slower)
 const fly = () => {
   if (!items.length) return;
   const r = flight.getBoundingClientRect();
   if (r.bottom < -50 || r.top > innerHeight + 50) return;
+  const now = performance.now(), dt = root.classList.contains('still') ? 0 : Math.min(now - lastFly, 100) / 1000; lastFly = now;
   const goal = clamp(-r.top / (r.height - innerHeight)) * stops;
   fp = fp < 0 || Math.abs(goal - fp) > 2 ? goal : mix(fp, goal, .14);
   const u = fp, e = u - Math.sin(2 * Math.PI * u) / (2 * Math.PI) * .88, cam = e * GAP;
@@ -90,11 +92,21 @@ const fly = () => {
     if (d < -P * .62 || d > GAP * 2.6) { if (o.on !== 0) { el.style.visibility = 'hidden'; o.on = 0; } continue; }
     const s = P / (P + d);
     let x, y, k = s, a;
-    if (o.puff) { x = o.x * vw * s; y = o.y * vh * s; k *= o.big; a = clamp((GAP * 2.6 - d) / 900) * clamp((d + P * .62) / 330) * .96; }
+    if (o.puff) {
+      k *= o.big; y = o.y * vh * s;
+      const half = (small ? 280 : 450) * k, edge = 50 * vw + half; // just out of sight
+      o.x += DRIFT * dt; x = o.x * vw * s;
+      if (x > edge) { x = -edge; o.x = x / (vw * s); } // left on the right, so come back in from the left
+      a = clamp((GAP * 2.6 - d) / 900) * clamp((d + P * .62) / 330) * .96;
+      // clouds nearer than the site in focus thin out before they can cover it
+      const room = small ? (Math.abs(x) - 25 * vw) / (25 * vw) : (Math.abs(x) - half * .85 - 18 * vw) / (12 * vw);
+      a *= Math.max(1 - clamp((250 - d) / 250), clamp(room));
+    }
     else {
       x = o.side * (small ? .02 * Math.max(d, 0) : 11 + .05 * Math.max(d, 0) - .03 * Math.min(d, 0)) * vw * s;
       y = o.side ? -.006 * d * vh * s : 0;
       a = clamp((GAP * 1.9 - d) / 800) * clamp(1 + (d + 60) / 330);
+      if (o.i === 1 && innerWidth < 1100) a *= clamp((1250 - d) / 250); // wait for the headline to pass
       if (!o.side && d > 0) a *= clamp(1 - (d - 200) / 900);
       el.style.pointerEvents = Math.abs(d) < 500 ? 'auto' : 'none';
     }

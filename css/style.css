@@ -85,6 +85,7 @@ section{position:relative}
 .fly.puff{width:900px;margin:-240px 0 0 -450px;pointer-events:none}
 .fly.puff img{width:100%}
 .words{width:min(88vw,1000px);margin-left:calc(min(88vw,1000px)/-2);height:400px;margin-top:-200px;display:grid;place-content:center;justify-items:center;text-align:center;gap:24px}
+.words h2{max-width:9em}.words .lead{max-width:25em}
 .site{--w:min(60vw,104vh,980px);width:var(--w);margin:calc(var(--w)*-.31) 0 0 calc(var(--w)/-2);text-decoration:none}
 .site img{width:100%;border-radius:18px;box-shadow:0 50px 90px -40px rgb(0 40 100/.75);background:#fff}
 .plate{display:flex;align-items:center;justify-content:space-between;gap:6px 24px;width:88%;margin:-30px auto 0;position:relative;background:#fff;border-radius:99px;padding:12px 14px 12px 30px;box-shadow:0 20px 40px -24px rgb(0 40 100/.8)}
