@@ -1,0 +1,258 @@
+(() => {
+'use strict';
+/* ---------- Settings you can change ---------- */
+const CONFIG = {
+  email: 'hello@cloud9sites.com', // where project requests go
+  formEndpoint: ''                // paste a form service address here, e.g. https://formspree.io/f/xxxxxxx
+};
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement, Sky = window.Sky || {};
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+if (calm) { root.classList.add('calm'); Sky.still = true; }
+
+/* ---------- Header ---------- */
+const top = $('.top'), burger = $('.burger');
+const menu = o => { top.classList.toggle('open', o); burger.setAttribute('aria-expanded', o); };
+burger.onclick = () => menu(!top.classList.contains('open'));
+$('nav', top).onclick = e => e.target.closest('a') && menu(false);
+addEventListener('keydown', e => { if (e.key === 'Escape' && top.classList.contains('open')) { menu(false); burger.focus(); } });
+
+const pause = $('.pause');
+if (calm) pause.hidden = true, pause.style.display = 'none';
+pause.onclick = () => {
+  const s = root.classList.toggle('still'); Sky.still = s;
+  pause.setAttribute('aria-pressed', s); pause.setAttribute('aria-label', s ? 'Play motion' : 'Pause motion');
+};
+
+/* ---------- Your name on the sign ---------- */
+const sign = $('#sign-text'), nameIn = $('#biz'), bizField = $('#f-biz'), endName = $('#end-name');
+const ruler = document.createElement('canvas').getContext('2d');
+const store = { get: () => { try { return sessionStorage.getItem('biz') || ''; } catch { return ''; } }, set: v => { try { sessionStorage.setItem('biz', v); } catch {} } };
+const setName = (v, from) => {
+  const n = v.trim();
+  if (sign) {
+    const t = n || 'Your Business';
+    ruler.font = '600 38px Outfit, sans-serif';
+    sign.textContent = t; sign.setAttribute('font-size', Math.max(13, Math.min(38, 38 * 300 / ruler.measureText(t).width)).toFixed(1));
+  }
+  if (endName) endName.textContent = n || 'your business';
+  if (bizField && from !== bizField) bizField.value = v;
+  if (nameIn && from !== nameIn) nameIn.value = v;
+  store.set(v);
+};
+if (nameIn) {
+  setName(store.get());
+  document.fonts?.ready.then(() => setName(nameIn.value));
+  nameIn.oninput = () => setName(nameIn.value, nameIn);
+  bizField.oninput = () => setName(bizField.value, bizField);
+  $('.name').onsubmit = e => { e.preventDefault(); goAsk(); };
+}
+const goAsk = () => {
+  $('#contact').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  $('#f-name').focus({ preventScroll: true });
+};
+
+/* ---------- Flight through the portfolio ---------- */
+const flight = $('.flight'), stage = $('.stage');
+let items = [], stops = 0;
+const GAP = 1600, P = 900;
+if (flight && !calm) {
+  const real = $$('.fly', stage); stops = real.length - 1;
+  items = real.map((el, i) => ({ el, z: i * GAP, side: el.classList.contains('site') ? (i % 2 ? 1 : -1) : 0, i }));
+  const src = ['cloud-1', 'cloud-2', 'cloud-3'];
+  for (let i = 0; i < 30; i++) {
+    const el = document.createElement('div'); el.className = 'fly puff'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<img src="assets/img/${src[i % 3]}.webp" alt="" width="900" height="480">`;
+    const a = i * 2.4;
+    items.push({ el, puff: 1, z: 500 + i * (stops * GAP) / 29, x: (i % 2 ? 1 : -1) * (60 + i * 11 % 38), y: 6 + (i * 17 % 38), big: .75 + (i * 13 % 7) / 16 });
+  }
+  items.sort((a, b) => b.z - a.z).forEach(o => stage.insertBefore(o.el, $('.hop')));
+  stage.addEventListener('focusin', e => {
+    const o = items.find(o => !o.puff && o.el.contains(e.target));
+    if (o && e.target.matches(':focus-visible')) scrollTo({ top: flight.offsetTop + o.i / stops * (flight.offsetHeight - innerHeight), behavior: 'instant' });
+  });
+}
+let fp = -1;
+const fly = () => {
+  if (!items.length) return;
+  const r = flight.getBoundingClientRect();
+  if (r.bottom < -50 || r.top > innerHeight + 50) return;
+  const goal = clamp(-r.top / (r.height - innerHeight)) * stops;
+  fp = fp < 0 || Math.abs(goal - fp) > 2 ? goal : mix(fp, goal, .14);
+  const u = fp, e = u - Math.sin(2 * Math.PI * u) / (2 * Math.PI) * .88, cam = e * GAP;
+  Sky.travel = e * 2.6;
+  $('.hop').style.visibility = u > stops - .7 ? 'hidden' : '';
+  const vw = innerWidth / 100, vh = innerHeight / 100, small = innerWidth < 820;
+  for (const o of items) {
+    const d = o.z - cam, el = o.el;
+    if (d < -P * .62 || d > GAP * 2.6) { if (o.on !== 0) { el.style.visibility = 'hidden'; o.on = 0; } continue; }
+    const s = P / (P + d);
+    let x, y, k = s, a;
+    if (o.puff) { x = o.x * vw * s; y = o.y * vh * s; k *= o.big; a = clamp((GAP * 2.6 - d) / 900) * clamp((d + P * .62) / 330) * .96; }
+    else {
+      x = o.side * (small ? .02 * Math.max(d, 0) : 11 + .05 * Math.max(d, 0) - .03 * Math.min(d, 0)) * vw * s;
+      y = o.side ? -.006 * d * vh * s : 0;
+      a = clamp((GAP * 1.9 - d) / 800) * clamp(1 + (d + 60) / 330);
+      if (!o.side && d > 0) a *= clamp(1 - (d - 200) / 900);
+      el.style.pointerEvents = Math.abs(d) < 500 ? 'auto' : 'none';
+    }
+    el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${k.toFixed(4)})`;
+    el.style.opacity = a.toFixed(3);
+    if (o.on !== 1) { el.style.visibility = 'visible'; o.on = 1; }
+  }
+};
+
+/* ---------- Before and after ---------- */
+const frame = $('.frame');
+if (frame) {
+  const D = {
+    timber: ['Maine Timber Frames', 'The barn raising moved out of a small slideshow and now fills the page.', 'https://ronparkerjr.github.io/mainetimberframes/'],
+    cedar: ['Cedar Construction Group', 'The home is brighter, the headline is readable and the estimate button stands out.', 'https://cedarconstructiongroup.your-wonderful-website.com/'],
+    haz: ['HazWaste Solutions', 'One clear promise at the top, with the quote request right underneath it.', 'https://hazwastesolutions.your-wonderful-website.com/'],
+    estate: ['Estate Alley Group', 'Listings, home values and consultations are now one click from the top.', 'https://seewhatworks.com/'],
+    tb: ['Teaching Believers', 'A warmer welcome, with the books and the author front and center.', 'https://teachingbelievers.com/'],
+    wff: ['Westerville Fire Fighters Memorial', 'Readable type and clear navigation, with an easy way to donate.', 'https://wffmemorial.org/']
+  };
+  const rng = $('input', frame), was = $('.was', frame), now = $('.now', frame), gloom = $('.gloom'), bright = $('.bright');
+  const put = v => {
+    frame.style.setProperty('--p', v + '%'); gloom.style.opacity = clamp(v / 45); bright.style.opacity = clamp((100 - v) / 45);
+    $('.tag.l').style.opacity = v > 14 ? 1 : 0; $('.tag.r').style.opacity = v < 86 ? 1 : 0;
+  };
+  let tick = 0;
+  const glide = (a, b, ms = 1300) => {
+    const id = ++tick, t0 = performance.now(); if (calm) { rng.value = b; return put(b); }
+    const f = t => { if (id !== tick) return; const k = clamp((t - t0) / ms), e = 1 - (1 - k) ** 3; rng.value = mix(a, b, e); put(+rng.value); if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  };
+  rng.oninput = () => { tick++; put(+rng.value); };
+  const show = async k => {
+    const [n, d, u] = D[k];
+    $$('.ba .picks button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+    was.src = `assets/work/${k}-before.webp`; now.src = `assets/work/${k}-after.webp`;
+    was.alt = `${n} website before the redesign`; now.alt = `${n} website after the redesign`;
+    $('#ba-text').textContent = d; $('#ba-link').href = u; $('#ba-link').textContent = `Visit ${n}`;
+    try { await Promise.all([was.decode(), now.decode()]); } catch {}
+    glide(96, 38);
+  };
+  $$('.ba .picks button').forEach(b => b.onclick = () => show(b.dataset.k));
+  put(50);
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); glide(96, 38, 1900); } }, { threshold: .5 }).observe(frame);
+}
+
+/* ---------- Website forecast ---------- */
+const cast = $('.cast');
+const ticked = () => $$('.ticks input:checked').map(i => i.value);
+if (cast) {
+  const V = [
+    ['Clear skies', 'Nothing ticked, so your site may be in good shape. Tick anything that sounds familiar and watch the weather.', 'Book a free consultation'],
+    ['Partly cloudy', 'A good base with a few clouds hanging around. These are usually quick to talk through.', 'Brighten my website'],
+    ['Overcast', 'Visitors are probably getting stuck, and some will give up. This is worth fixing soon.', 'Clear my skies'],
+    ['Thunderstorms', 'Your website is likely working against you. The good news is that this is exactly what we fix.', 'Get me out of this storm']
+  ];
+  const upd = () => {
+    const n = ticked().length, w = n === 0 ? 0 : n < 3 ? 1 : n < 5 ? 2 : 3;
+    cast.dataset.w = w; $('#wx-name').textContent = V[w][0]; $('#wx-text').textContent = V[w][1]; $('#wx-go').textContent = V[w][2];
+  };
+  $$('.ticks input').forEach(i => i.onchange = upd); upd();
+  $('#wx-go').onclick = () => {
+    const t = ticked(), m = $('#f-msg');
+    if (t.length && !m.value.trim()) m.value = `My website forecast: ${$('#wx-name').textContent.toLowerCase()}.\n` + t.map(x => `- ${x}`).join('\n');
+  };
+  const rc = $('.rain'), c = rc.getContext('2d'), drops = Array.from({ length: 150 }, () => ({ x: Math.random(), y: Math.random(), v: .6 + Math.random() * .7 }));
+  let see = false;
+  new IntersectionObserver(e => see = e[0].isIntersecting).observe(cast);
+  const rain = () => {
+    if (!calm) requestAnimationFrame(rain);
+    if (!see || +cast.dataset.w < 2 || root.classList.contains('still')) return;
+    const w = rc.clientWidth, h = rc.clientHeight; if (rc.width !== w || rc.height !== h) { rc.width = w; rc.height = h; }
+    c.clearRect(0, 0, w, h); c.strokeStyle = '#cfe6ff'; c.lineWidth = 1.5; c.beginPath();
+    for (const d of drops) { d.y += d.v * .02; if (d.y > 1) { d.y = -.05; d.x = Math.random(); } const x = d.x * w, y = d.y * h; c.moveTo(x, y); c.lineTo(x - 5 * d.v, y + 26 * d.v); }
+    c.stroke();
+  };
+  rain();
+}
+
+/* ---------- Flight path ---------- */
+const route = $('#route'), plane = $('#plane'), path = $('.path');
+let len = 0; if (route) len = route.getTotalLength();
+const glider = () => {
+  if (!route) return;
+  const r = $('.steps').getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  const k = calm ? 1 : clamp((innerHeight * .92 - r.top) / (innerHeight * .95)), l = k * len;
+  const a = route.getPointAtLength(Math.max(0, l - 2)), b = route.getPointAtLength(Math.min(len, l + 2));
+  plane.setAttribute('transform', `translate(${b.x} ${b.y}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) * 57.2958})`);
+  $('#trail rect').setAttribute('width', Math.max(0, b.x));
+};
+
+/* ---------- Stars ---------- */
+const stars = $('.stars');
+if (stars) {
+  const draw = () => {
+    const w = stars.width = stars.clientWidth, h = stars.height = stars.clientHeight, c = stars.getContext('2d');
+    let s = 99; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < w * 620 / 3600; i++) {
+      const y = r() ** 1.3 * 620; c.globalAlpha = (.25 + r() * .75) * clamp(y / 200) * clamp((620 - y) / 260); c.fillStyle = '#fff';
+      c.beginPath(); c.arc(r() * w, y, .5 + r() * 1.3, 0, 7); c.fill();
+    }
+  };
+  let sw = 0; const starSize = new ResizeObserver(() => { if (sw !== stars.clientWidth) { sw = stars.clientWidth; draw(); } }); starSize.observe(stars);
+}
+
+/* ---------- Scroll loop: header, altitude, sky ---------- */
+const live = $$('[data-night]'), altN = $('.alt span'), bar = $('.bar'), contact = $('#contact');
+let ly = scrollY, night = 0, height = 2.3;
+const loop = () => {
+  requestAnimationFrame(loop);
+  const y = scrollY, H = innerHeight;
+  if (Math.abs(y - ly) > 6) { top.classList.toggle('up', y > ly && y > 500 && !top.classList.contains('open')); ly = y; }
+  let vis = 0, goal = null;
+  for (const s of live) { const r = s.getBoundingClientRect(); if (r.bottom > -260 && r.top < H + 260) { vis = 1; if (r.top < H * .6 || goal === null) goal = s; } }
+  Sky.active = !!vis;
+  if (goal) {
+    const gn = +goal.dataset.night, gh = +goal.dataset.h, was = night + height;
+    const k = goal !== loop.g && !loop.v ? 1 : .06; night = mix(night, gn, k); height = mix(height, gh, k); loop.g = goal;
+    Sky.night = night; Sky.height = height; if (Sky.still && Math.abs(was - night - height) > .001) Sky.redraw?.();
+  }
+  loop.v = vis;
+  if (altN) {
+    const end = contact ? contact.offsetTop : root.scrollHeight - H, n = Math.round(1 + 8 * clamp(y / Math.max(1, end - H * .3)));
+    if (altN.textContent !== 'Cloud ' + n) altN.textContent = 'Cloud ' + n;
+  }
+  if (bar) bar.classList.toggle('on', y > H * .9 && (!contact || contact.getBoundingClientRect().top > H * .7));
+  fly(); glider();
+};
+loop();
+
+/* ---------- Preselect a service, then the form ---------- */
+$$('[data-need]').forEach(a => a.addEventListener('click', () => { const s = $('#f-need'); if (s) s.value = a.dataset.need; }));
+const ask = $('.ask');
+if (ask) ask.onsubmit = async e => {
+  e.preventDefault();
+  const say = $('.done'), data = new FormData(ask), btn = $('button', ask);
+  if (data.get('website')) return; // spam trap
+  if (CONFIG.formEndpoint) {
+    btn.disabled = true; say.textContent = 'Sending…';
+    try {
+      const r = await fetch(CONFIG.formEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+      if (!r.ok) throw 0;
+      ask.reset(); say.textContent = 'Thank you. Your request is on its way and we’ll be in touch.';
+    } catch { say.textContent = `That didn’t send. Please email us at ${CONFIG.email}.`; }
+    btn.disabled = false; return;
+  }
+  const f = k => data.get(k) || '-';
+  const body = `Name: ${f('name')}\nBusiness: ${f('business')}\nEmail: ${f('email')}\nPhone: ${f('phone')}\nNeeds: ${f('need')}\n\n${f('message')}`;
+  location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent('Free consultation: ' + (data.get('business') || data.get('name')))}&body=${encodeURIComponent(body)}`;
+  say.textContent = `Your email app should now be open with everything filled in. Press send there to finish. If nothing opened, write to ${CONFIG.email}.`;
+};
+
+/* ---------- Work page filter ---------- */
+const works = $$('.works li');
+if (works.length) $$('.wgrid .picks button').forEach(b => b.onclick = () => {
+  let n = 0;
+  $$('.wgrid .picks button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  works.forEach(w => { w.hidden = b.dataset.f !== 'all' && w.dataset.t !== b.dataset.f; if (!w.hidden) n++; });
+  $('#count').textContent = `Showing ${n} projects`;
+});
+})();
