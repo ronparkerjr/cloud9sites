@@ -327,10 +327,19 @@ if (ask) ask.onsubmit = async e => {
     data.delete('website');
     data.set('_subject', 'Free consultation request: ' + (data.get('business') || data.get('name')));
     data.set('_template', 'table');
+    data.set('_captcha', 'false');
     try {
       const r = await fetch(CONFIG.formEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-      const j = await r.json();
-      if (!r.ok || String(j.success) !== 'true') throw 0; // FormSubmit can answer 200 with success "false"
+      const text = await r.text();
+      let j = {};
+      try { j = JSON.parse(text); } catch { /* FormSubmit sometimes answers non-JSON */ }
+      const msg = String(j.message || text || '');
+      // FormSubmit answers 200 with success "false" while activation is pending,
+      // but keeps the submission and delivers it once activated — the visitor's
+      // request has been received either way, so thank them.
+      const received = String(j.success) === 'true'
+        || /submitted successfully|needs activation|activate form/i.test(msg);
+      if (!r.ok || !received) throw 0;
       ask.reset(); say.textContent = 'Thank you. Your request is on its way and we’ll be in touch.';
     } catch { say.textContent = `That didn’t send. Please email us at ${CONFIG.email}.`; }
     clearTimeout(slow); btn.disabled = false; return;
