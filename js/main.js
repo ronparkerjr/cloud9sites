@@ -142,29 +142,52 @@ if (frame) {
     requestAnimationFrame(f);
   };
   rng.oninput = () => { tick++; put(+rng.value); rest(false); rest(true, 450); };
-  // replay: all of the old site, sweep to all of the new one, then settle in between
-  const after = (ms, f) => id => setTimeout(() => { if (id === tick) f(); }, ms);
-  $('.again', frame).onclick = e => {
-    if (!e.detail) rng.focus({ preventScroll: true });
-    glide(+rng.value, 100, 500, after(700, () => glide(100, 0, 2200, after(1100, () => glide(0, 38, 900)))));
-  };
   let cur = 'anchor';
-  const show = async k => {
-    const [n, d] = D[k]; cur = k;
-    $$('.ba .picks button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
-    was.src = `assets/work/${k}-before.webp`; now.src = `assets/work/${k}-after.webp`;
-    was.alt = `${n} website before the redesign`; now.alt = `${n} website after the redesign`;
-    $('#ba-text').textContent = d;
-    try { await Promise.all([was.decode(), now.decode()]); } catch {}
-    glide(96, 38);
+  const picks = $('.ba .picks'), keys = $$('button', picks).map(b => b.dataset.k);
+  const name = k => {
+    cur = k; $('#ba-text').textContent = D[k][1];
+    $$('button', picks).forEach(b => {
+      b.setAttribute('aria-pressed', b.dataset.k === k);
+      if (b.dataset.k === k) picks.scrollTo({ left: b.offsetLeft - (picks.clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
+    });
   };
+  const setWas = k => { was.src = `assets/work/${k}-before.webp`; was.alt = `${D[k][0]} website before the redesign`; };
+  const setNow = k => { now.src = `assets/work/${k}-after.webp`; now.alt = `${D[k][0]} website after the redesign`; };
+  const show = async k => {
+    const id = ++tick; rest(false); name(k); setWas(k); setNow(k);
+    try { await Promise.all([was.decode(), now.decode()]); } catch {}
+    if (id === tick) glide(96, 38);
+  };
+  // the show: every project in turn, old site first, then the new one. Anything that changes `tick` stops it.
+  let seen = false;
+  const sweep = (a, b, ms) => new Promise(ok => glide(a, b, ms, ok));
+  const hold = ms => new Promise(ok => { const id = tick; setTimeout(() => { if (id === tick) ok(); }, ms); });
+  const ready = async () => { while (!seen || document.hidden || $('.zoom')?.open) await hold(300); };
+  const fetchPair = k => Promise.all(['before', 'after'].map(s => { const i = new Image(); i.src = `assets/work/${k}-${s}.webp`; return i.decode().catch(() => {}); }));
+  const play = async () => {
+    const from = keys.indexOf(cur), order = keys.map((_, i) => keys[(from + i) % keys.length]);
+    await sweep(+rng.value, 100, 500);
+    for (let i = 0; i < order.length; i++) {
+      const next = order[(i + 1) % order.length], got = fetchPair(next);
+      await hold(900); await sweep(100, 0, 1900); await hold(1500); await ready();
+      const id = tick; await got; if (id !== tick) return;
+      // the next old site slides in over this new one
+      name(next); setWas(next); try { await was.decode(); } catch {} if (id !== tick) return;
+      await sweep(0, 100, 900); setNow(next); await hold(60);
+    }
+    glide(100, 38);
+  };
+  const again = $('.again', frame);
+  again.onclick = e => { if (!e.detail) rng.focus({ preventScroll: true }); play(); };
+  $('.pause')?.addEventListener('click', () => { if (root.classList.contains('still')) { tick++; rest(true); } });
   $$('.ba .picks button').forEach(b => b.onclick = () => show(b.dataset.k));
   $('#ba-link').onclick = () => {
     const ks = $$('.ba .picks button').map(b => b.dataset.k);
     view(ks.map(k => ({ k, n: D[k][0], t: D[k][1] })), ks.indexOf(cur));
   };
   put(50);
-  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); glide(96, 38, 1900); } }, { threshold: .5 }).observe(frame);
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); if (calm) put(38); else if (root.classList.contains('still')) rest(true); else play(); } }, { threshold: .5 }).observe(frame);
+  new IntersectionObserver(e => seen = e[0].isIntersecting, { threshold: .3 }).observe(frame);
 }
 
 /* ---------- Website forecast ---------- */

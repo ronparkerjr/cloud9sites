@@ -110,7 +110,11 @@ section{position:relative}
 /* before and after */
 .ba{padding-block:130px 190px}
 .ba-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 60px;align-items:end;margin-bottom:86px}
-.cmp{position:relative;max-width:1120px;margin-inline:auto}
+/* the project buttons and the whole picture fit on one screen together */
+.ba .picks{position:relative;z-index:2;margin:0 0 24px}
+.ba .say{margin-top:36px}
+@media(min-width:1200px) and (max-width:2099px){.ba .picks{gap:6px}.ba .picks button{font-size:15.5px;padding:0 12px}}
+.cmp{position:relative;max-width:clamp(560px,calc((100svh - 230px)*1.6),1120px);margin-inline:auto}
 .cmp .over{position:absolute;max-width:none;width:46%;z-index:0;top:0;transition:opacity .25s}
 .cmp .gloom{left:-13%;transform:translateY(-47%)}
 .cmp .bright{right:-13%;transform:translateY(-45%)}
@@ -373,10 +377,10 @@ footer .ask :focus-visible{box-shadow:none}
 
 /* phones: filter buttons become one row you can swipe */
 @media(max-width:640px),(max-height:520px){
-  .picks,.wgrid .picks{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin-inline:calc(var(--gut)*-1);padding:4px var(--gut);scroll-padding-inline:var(--gut);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .picks,.ba .picks,.wgrid .picks{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin-inline:calc(var(--gut)*-1);padding:4px var(--gut);scroll-padding-inline:var(--gut);scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .picks::-webkit-scrollbar{display:none}
   .picks button{flex:none}
-  .wgrid .picks{margin-bottom:18px}
+  .wgrid .picks,.ba .picks{margin-bottom:18px}
 }
 
 /* phones held sideways: short screens need tighter spacing, not desktop spacing */
