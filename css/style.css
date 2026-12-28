@@ -97,9 +97,13 @@ section{position:relative}
 
 /* cloud banks soften the edges between sections */
 .bank{position:absolute;left:0;right:0;top:0;height:0;z-index:2;pointer-events:none}
-.bank img{position:absolute;max-width:none;width:max(46vw,420px);transform:translateY(-86%)}
-.bank img:nth-child(1){left:-12vw}.bank img:nth-child(2){left:16vw;width:max(38vw,360px)}.bank img:nth-child(3){left:42vw}.bank img:nth-child(4){left:72vw;width:max(42vw,400px)}
-.bank::after{content:"";position:absolute;inset:-40px 0 auto;height:100px;background:linear-gradient(transparent,#fff 45%)}
+/* a repeating row of clouds: sliding by exactly --n clouds loops without a seam */
+.roll{--c:max(31vw,290px);--n:4;position:absolute;left:0;bottom:calc(var(--c)*-.11);display:flex;align-items:flex-end;animation:roll 130s linear infinite;will-change:transform}
+.roll i{flex:none;width:var(--c)}
+.roll img{position:relative;left:-24%;width:150%;max-width:none}
+.ba .roll{--c:max(290px,20vw,min(31vw,50svh))} /* stay below the buttons at the end of the flight */
+@keyframes roll{from{transform:translateX(calc(var(--c)*(-1 - var(--n))))}to{transform:translateX(calc(var(--c)*-1))}}
+.bank::after{content:"";position:absolute;inset:-62px 0 auto;height:132px;background:linear-gradient(transparent,#fff 45%)}
 .bank.low{top:auto;bottom:0;transform:scaleY(-1)}
 .bank.low::after{inset:-110px 0 auto;height:112px;background:linear-gradient(transparent,#fff 92%)}
 
@@ -163,7 +167,7 @@ section{position:relative}
 @media(hover:hover){.svc li:hover{padding-inline:26px}}
 
 /* process */
-.path{padding-block:270px 280px;color:#fff}
+.path{padding-block:270px max(250px,20vw + 70px);color:#fff}
 .path h2{max-width:11em;margin-bottom:30px}
 .stairs{position:relative}
 .steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px;height:600px;align-items:start}
@@ -186,7 +190,7 @@ summary::after{content:"";flex:none;width:13px;height:13px;border:solid var(--bl
 details p{padding:0 40px 28px 0;max-width:38em}
 
 /* contact */
-.end{padding-block:250px 90px;color:#fff;min-height:100svh;overflow:clip}
+.end{padding-block:max(230px,20vw + 40px) 90px;color:#fff;min-height:100svh;overflow:clip}
 .stars{position:absolute;inset:0;width:100%;height:100%}
 .end .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px 70px;align-items:start}
 .end h2{font-size:clamp(42px,5.6vw,88px);margin-bottom:22px;overflow-wrap:anywhere}
@@ -227,12 +231,8 @@ footer .ask :focus-visible{box-shadow:none}
 /* off the right edge, then back in from the left; the delay starts it on the right */
 @keyframes sail{from{transform:translateX(-104vw)}to{transform:translateX(34vw)}}
 .wgrid .bank{top:-130px;height:130px;overflow:hidden;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent calc(100% - 4px));mask:linear-gradient(#000 calc(100% - 26px),transparent calc(100% - 4px))}
-/* a repeating row of clouds; sliding by exactly eight loops without a seam */
-.roll{--c:max(14vw,270px);display:flex;width:calc(var(--c)*18);animation:roll 155s linear infinite;will-change:transform}
-.roll i{flex:none;width:var(--c)}
-.roll img{position:relative!important;left:-24%!important;width:150%!important;transform:none!important;margin-top:-10%}
-.roll i:nth-child(4n+2) img{margin-top:-2.5%}.roll i:nth-child(4n+3) img{margin-top:-25%}.roll i:nth-child(4n) img{margin-top:-6%}
-@keyframes roll{from{transform:translateX(calc(var(--c)*-9))}to{transform:translateX(calc(var(--c)*-1))}}
+.wgrid .roll{--c:max(14vw,270px);--n:8;bottom:auto;top:0;align-items:flex-start;animation-duration:155s}
+.wgrid .roll img{margin-top:-10%}.wgrid .roll i:nth-child(4n+2) img{margin-top:-2.5%}.wgrid .roll i:nth-child(4n+3) img{margin-top:-25%}.wgrid .roll i:nth-child(4n) img{margin-top:-6%}
 .wgrid .bank::after{inset:auto 0 0;height:70px}
 .wgrid{margin-top:-2px;padding-block:22px 130px}
 .wgrid .picks{justify-content:flex-start;margin:0 0 26px}
@@ -300,8 +300,8 @@ footer .ask :focus-visible{box-shadow:none}
   .out{padding-top:min(52vw,300px)}
   .sunny{width:min(38vw,190px);margin-left:calc(min(38vw,190px)/-2)}
   .svc{padding-block:110px 130px}.svc li{grid-template-columns:minmax(0,1fr)}.svc h2{margin-bottom:40px}
-  .path{padding-block:200px 220px}
-  .end{padding-top:200px;padding-bottom:110px}
+  .path{padding-top:200px}
+  .end{padding-bottom:110px}
   .end .shop{max-width:360px}
   .alt{display:none}
   .pause{bottom:17px}
