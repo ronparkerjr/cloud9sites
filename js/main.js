@@ -252,7 +252,7 @@ if (stars) {
 }
 
 /* ---------- Scroll loop: header, altitude, sky ---------- */
-const ask = $('.ask'), live = $$('[data-night]'), altN = $('.alt span'), bar = $('.bar'), contact = $('#contact');
+const ask = $('.ask'), live = $$('[data-night]'), altN = $('.alt span'), bar = $('.bar'), contact = $('.end');
 let night = 0, height = 2.3;
 const loop = () => {
   requestAnimationFrame(loop);
