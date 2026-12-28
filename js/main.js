@@ -3,7 +3,7 @@
 /* ---------- Settings you can change ---------- */
 const CONFIG = {
   email: 'hello@cloud9sites.com', // where project requests go
-  formEndpoint: ''                // paste a form service address here, e.g. https://formspree.io/f/xxxxxxx
+  formEndpoint: ''                // FormSubmit address: https://formsubmit.co/ajax/ + the private code from its activation email
 };
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -234,9 +234,13 @@ if (ask) ask.onsubmit = async e => {
   if (data.get('website')) return; // spam trap
   if (CONFIG.formEndpoint) {
     btn.disabled = true; say.textContent = 'Sending…';
+    data.delete('website');
+    data.set('_subject', 'Free consultation request: ' + (data.get('business') || data.get('name')));
+    data.set('_template', 'table');
     try {
       const r = await fetch(CONFIG.formEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-      if (!r.ok) throw 0;
+      const j = await r.json();
+      if (!r.ok || String(j.success) !== 'true') throw 0; // FormSubmit can answer 200 with success "false"
       ask.reset(); say.textContent = 'Thank you. Your request is on its way and we’ll be in touch.';
     } catch { say.textContent = `That didn’t send. Please email us at ${CONFIG.email}.`; }
     btn.disabled = false; return;

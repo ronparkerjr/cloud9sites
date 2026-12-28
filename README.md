@@ -10,7 +10,7 @@ Website for cloud9sites.com. Plain HTML, CSS and JavaScript with no build step.
 
 ## Connect the contact form
 
-Open `js/main.js`. In `CONFIG` at the top, set `formEndpoint` to the address from a form service such as Formspree. Until then, the form opens the visitor's email app addressed to `CONFIG.email`.
+Open `js/main.js`. In `CONFIG` at the top, set `formEndpoint` to `https://formsubmit.co/ajax/` followed by the private code from the FormSubmit activation email. Use the code, not an email address, because this repo is public. Until then, the form opens the visitor's email app addressed to `CONFIG.email`.
 
 ## Going live on cloud9sites.com
 
