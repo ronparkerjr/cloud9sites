@@ -223,13 +223,14 @@ if ($detailId !== '') {
         . '<p><b>First open:</b> ' . h(fmt_ts((int)$st['first_open']))
         . ' &nbsp; <b>Last open:</b> ' . h(fmt_ts((int)$st['last_open'])) . '</p>';
 
-    echo '<h2>Open activity</h2>';
+    echo '<h2>Open activity (' . $st['open_count'] . ' ' . ($st['open_count'] === 1 ? 'entry' : 'entries') . ' — one per open)</h2>';
     if (!$st['opens']) {
         echo '<p class="small">No opens recorded yet. Note: some mail apps block or pre-load tracking images, so opens are directional — clicks and replies are the reliable signals.</p>';
     } else {
-        echo '<table><tr><th>When</th><th>IP address</th><th>Device</th><th>Type</th></tr>';
+        echo '<table><tr><th>#</th><th>When</th><th>IP address</th><th>Device</th><th>Type</th></tr>';
+        $openNo = $st['open_count'];
         foreach (array_reverse($st['opens']) as $o) {
-            echo '<tr><td>' . h(fmt_ts((int)($o['ts'] ?? 0))) . '</td><td>' . h($o['ip'] ?? '')
+            echo '<tr><td>' . $openNo-- . '</td><td>' . h(fmt_ts((int)($o['ts'] ?? 0))) . '</td><td>' . h($o['ip'] ?? '')
                 . '</td><td>' . h(cloud9_device_label((string)($o['ua'] ?? '')))
                 . '<div class="small">' . h($o['ua'] ?? '') . '</div></td><td>'
                 . (!empty($o['machine']) ? '<span class="pill amber">possible machine</span>'
@@ -239,13 +240,14 @@ if ($detailId !== '') {
         echo '</table>';
     }
 
-    echo '<h2>Link clicks</h2>';
+    echo '<h2>Link clicks (' . count($st['clicks']) . ' ' . (count($st['clicks']) === 1 ? 'entry' : 'entries') . ' — one per click)</h2>';
     if (!$st['clicks']) {
         echo '<p class="small">No link clicks recorded yet.</p>';
     } else {
-        echo '<table><tr><th>When</th><th>Link</th><th>IP address</th><th>Device</th></tr>';
+        echo '<table><tr><th>#</th><th>When</th><th>Link</th><th>IP address</th><th>Device</th></tr>';
+        $clickNo = count($st['clicks']);
         foreach (array_reverse($st['clicks']) as $c) {
-            echo '<tr><td>' . h(fmt_ts((int)($c['ts'] ?? 0))) . '</td><td>' . h($c['url'] ?? '')
+            echo '<tr><td>' . $clickNo-- . '</td><td>' . h(fmt_ts((int)($c['ts'] ?? 0))) . '</td><td>' . h($c['url'] ?? '')
                 . '</td><td>' . h($c['ip'] ?? '') . '</td><td>'
                 . h(cloud9_device_label((string)($c['ua'] ?? ''))) . '</td></tr>';
         }
@@ -309,6 +311,28 @@ echo '<div class="cards">'
     . '<div class="card"><b>' . $totalOpens . '</b><span>total opens</span></div>'
     . '<div class="card"><b>' . $totalClicks . '</b><span>total clicks</span></div>'
     . '</div>';
+
+// Recent activity: one entry per open/click event, newest first.
+$registryById = [];
+foreach ($registry as $r) {
+    $registryById[(string)$r['id']] = $r;
+}
+$activity = array_values(array_filter($events, fn($ev) => in_array($ev['type'] ?? '', ['open', 'click'], true)));
+usort($activity, fn($a, $b) => ($b['ts'] ?? 0) <=> ($a['ts'] ?? 0));
+echo '<h2>Recent activity (' . count($activity) . ' ' . (count($activity) === 1 ? 'entry' : 'entries') . ' — one per open or click)</h2>';
+if (!$activity) {
+    echo '<p class="small">No opens or clicks recorded yet.</p>';
+} else {
+    echo '<table><tr><th>When</th><th>Event</th><th>Email</th><th>Device</th></tr>';
+    foreach (array_slice($activity, 0, 50) as $ev) {
+        $r = $registryById[(string)($ev['email_id'] ?? '')] ?? null;
+        $label = ($ev['type'] ?? '') === 'click' ? 'Link click' : (!empty($ev['machine']) ? 'Open (possible machine)' : 'Open (likely human)');
+        echo '<tr><td>' . h(fmt_ts((int)($ev['ts'] ?? 0))) . '</td><td>' . h($label) . '</td><td>'
+            . ($r ? '<a href="/open/?id=' . h($r['id']) . '">' . h($r['subject']) . '</a><div class="small">to ' . h($r['to']) . '</div>' : '—')
+            . '</td><td>' . h(cloud9_device_label((string)($ev['ua'] ?? ''))) . '</td></tr>';
+    }
+    echo '</table>';
+}
 
 echo '<h2>Sent email</h2>';
 if (!$sent['rows'] && !$registry) {
