@@ -214,11 +214,10 @@ if (stars) {
 
 /* ---------- Scroll loop: header, altitude, sky ---------- */
 const live = $$('[data-night]'), altN = $('.alt span'), bar = $('.bar'), contact = $('#contact');
-let ly = scrollY, night = 0, height = 2.3;
+let night = 0, height = 2.3;
 const loop = () => {
   requestAnimationFrame(loop);
   const y = scrollY, H = innerHeight;
-  if (Math.abs(y - ly) > 6) { top.classList.toggle('up', y > ly && y > 500 && !top.classList.contains('open')); ly = y; }
   let vis = 0, goal = null;
   for (const s of live) { const r = s.getBoundingClientRect(); if (r.bottom > -260 && r.top < H + 260) { vis = 1; if (r.top < H * .6 || goal === null) goal = s; } }
   Sky.active = !!vis;
