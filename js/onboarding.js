@@ -27,8 +27,31 @@ const services = () => $$('.svcrow', rows).map(r => [$('[data-part=name]', r).va
 const answer = n => new FormData(form).get(n) || '';
 const branch = () => $$('[data-if]', form).forEach(e => {
   const v = answer(e.dataset.if);
-  e.hidden = 'is' in e.dataset ? v !== e.dataset.is : v === e.dataset.not;
+  e.hidden = 'is' in e.dataset ? !e.dataset.is.split('|').includes(v) : v === e.dataset.not;
 });
+
+/* ---------- Must-have questions: the site can't launch without them ----------
+   Any question with data-key has to be answered. "I'm not sure" counts, and is flagged at the top of the email. */
+const panel = $('#needed');
+const field = q => $('input, select', q);
+const asked = () => $$('[data-key]', form).filter(q => !q.closest('[hidden]'));
+const missing = () => asked().filter(q => !answer(field(q).name).trim());
+const unsure = () => asked().filter(q => /not sure|nobody/i.test(answer(field(q).name)));
+const prompt = () => {
+  const gaps = missing();
+  $$('[data-key]', form).forEach(q => {
+    const bad = gaps.includes(q); q.classList.toggle('miss', bad);
+    $$('input, select', q).forEach(i => bad ? i.setAttribute('aria-invalid', 'true') : i.removeAttribute('aria-invalid'));
+  });
+  $('ul', panel).replaceChildren(...gaps.map(q => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'link'; b.textContent = q.dataset.key;
+    b.onclick = () => { q.scrollIntoView({ block: 'center' }); field(q).focus({ preventScroll: true }); };
+    li.append(b); return li;
+  }));
+  panel.hidden = !gaps.length;
+  return gaps.length;
+};
 
 /* ---------- Save as you type, on this device only ---------- */
 const save = () => {
@@ -48,7 +71,7 @@ const start = d => {
 };
 let draft = null; try { draft = JSON.parse(localStorage.getItem(KEY)); } catch {}
 start(draft);
-form.addEventListener('input', () => { branch(); save(); });
+form.addEventListener('input', () => { branch(); save(); if (!panel.hidden) prompt(); });
 
 /* ---------- Collect the answers, leaving out blanks and hidden questions ---------- */
 const collect = () => {
@@ -69,14 +92,16 @@ $('#copy').onclick = async () => {
 };
 $('#clear').onclick = () => {
   if (!confirm('Clear all your answers? This can’t be undone.')) return;
-  forget(); start(); say.textContent = 'The form is clear.';
+  forget(); start(); panel.hidden = true; $$('.miss', form).forEach(q => q.classList.remove('miss')); say.textContent = 'The form is clear.';
 };
 
 /* ---------- Send ---------- */
 form.onsubmit = async e => {
   e.preventDefault();
   if (answer('website')) return; // spam trap
-  const data = new FormData(), got = collect();
+  if (prompt()) { say.textContent = ''; panel.scrollIntoView({ block: 'center' }); panel.focus({ preventScroll: true }); return; }
+  const data = new FormData(), got = collect(), open = unsure().map(q => q.dataset.key);
+  if (open.length) data.set('STILL NEEDED BEFORE LAUNCH', open.join(' | '));
   got.forEach((v, k) => data.set(k, v));
   data.set('_subject', 'New client form: ' + got.get('Business name'));
   data.set('_template', 'table');

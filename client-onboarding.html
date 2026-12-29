@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Outfit:wght@500;600&display=swap">
 <link rel="stylesheet" href="css/style.css?v=34">
-<link rel="stylesheet" href="css/onboarding.css?v=1">
+<link rel="stylesheet" href="css/onboarding.css?v=2">
 </head>
 <body class="onb">
 <a class="skip" href="#main">Skip to content</a>
@@ -24,7 +24,7 @@
 <main id="main">
 <section class="whead"><img src="assets/img/cloud-1.webp" alt="" width="900" height="480"><div class="wrap">
 <h1>Welcome aboard!<br>Let’s build your website.</h1>
-<p class="lead">Tell us about your business, your domain and your accounts, so we can get to work. Only your name, business and email are required. If you don’t know an answer, skip it and we’ll help you find it.</p>
+<p class="lead">Tell us about your business, your domain and your accounts, so we can get to work. The highlighted questions about your domain and hosting matter most, because we can’t put your website online without them. For most others, skip anything you don’t know.</p>
 </div></section>
 
 <section class="solid body"><div class="wrap">
@@ -77,35 +77,45 @@
 
 <fieldset id="s-domain"><legend>Domain name</legend>
 <p class="hint">Your domain is your web address, like yourbusiness.com. The registrar is the company you pay for it, usually once a year.</p>
+<div class="key"><p class="why"><b>We need these answers to put your website online.</b> Your domain has settings, called DNS records and name servers, that tell browsers where to find your website. To point them at your new site, we need to know where your domain is registered and who can sign in there. You stay the owner of your domain.</p>
 <div class="grid">
-<fieldset class="full pick"><legend>Do you already have a domain?</legend><div>
+<fieldset class="full pick" data-key="Do you already have a domain?"><legend>Do you already have a domain? (required)</legend><div>
 <label><input type="radio" name="Has a domain" value="Yes">Yes</label>
 <label><input type="radio" name="Has a domain" value="No, I need one">No, I need one</label>
 <label><input type="radio" name="Has a domain" value="Not sure">Not sure</label></div></fieldset>
 <label class="full" data-if="Has a domain" data-is="No, I need one">Domain names you’d like, in order<textarea name="Domain ideas" placeholder="yourbusiness.com"></textarea></label>
-<div class="grid full" data-if="Has a domain" data-not="No, I need one">
-<label>Your domain<input name="Domain" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="yourbusiness.com"></label>
-<label>Registrar<select name="Domain registrar"><option value="">Choose one</option><option>I’m not sure</option><option>GoDaddy</option><option>Namecheap</option><option>Squarespace (including old Google Domains)</option><option>Network Solutions</option><option>Cloudflare</option><option>Hostinger</option><option>Bluehost</option><option>IONOS</option><option>Wix</option><option>Porkbun</option><option>Name.com</option><option>Other</option></select></label>
-<label class="full" data-if="Domain registrar" data-is="Other">Which registrar?<input name="Other registrar"></label>
-<label>Who can sign in to that account?<select name="Domain account access"><option value="">Choose one</option><option>I can</option><option>Someone at my business</option><option>A past web designer or company</option><option>Nobody we know of</option><option>I’m not sure</option></select></label>
+<p class="tip full" data-if="Has a domain" data-is="Not sure">That’s all right, we’ll find out together. If you have a website, or email at your own web address, you almost certainly have a domain.</p>
+<div class="grid full" data-if="Has a domain" data-is="Yes|">
+<label data-key="Your domain">Your domain (required)<input name="Domain" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="yourbusiness.com"></label>
+<label data-key="Registrar">Registrar (required)<select name="Domain registrar"><option value="">Choose one</option><option>I’m not sure</option><option>GoDaddy</option><option>Namecheap</option><option>Squarespace (including old Google Domains)</option><option>Network Solutions</option><option>Cloudflare</option><option>Hostinger</option><option>Bluehost</option><option>IONOS</option><option>Wix</option><option>Porkbun</option><option>Name.com</option><option>Other</option></select></label>
+<p class="tip full" data-if="Domain registrar" data-is="I’m not sure">That’s all right. Search your email for “domain renewal”, or look for a yearly charge on your card statement. We can often look it up from your domain name too.</p>
+<label class="full" data-if="Domain registrar" data-is="Other" data-key="Which registrar?">Which registrar? (required)<input name="Other registrar"></label>
+<label data-key="Who can sign in to your domain account?">Who can sign in to that account? (required)<select name="Domain account access"><option value="">Choose one</option><option>I can</option><option>Someone at my business</option><option>A past web designer or company</option><option>Nobody we know of</option><option>I’m not sure</option></select></label>
 <label>Their name and contact details, if not you<input name="Domain account contact"></label>
+<p class="tip full" data-if="Domain account access" data-is="Nobody we know of|I’m not sure">Thanks for telling us. We can’t launch until someone can sign in to this account, and getting back in can take a while, so we’ll help you start on it early.</p>
 <label class="full">Any other domains you own<input name="Other domains" autocapitalize="none" spellcheck="false"></label>
 </div>
-</div></fieldset>
+</div></div></fieldset>
 
 <fieldset id="s-site"><legend>Current website</legend>
 <p class="hint">Hosting is the company that keeps your website online. It may be the same company as your domain.</p>
+<div class="key"><p class="why"><b>We need to know where your website lives now.</b> It lets us save what you want to keep and switch to the new site without surprises, such as your email stopping.</p>
 <div class="grid">
-<fieldset class="full pick"><legend>Do you have a website now?</legend><div>
+<fieldset class="full pick" data-key="Do you have a website now?"><legend>Do you have a website now? (required)</legend><div>
 <label><input type="radio" name="Has a website" value="Yes">Yes</label>
 <label><input type="radio" name="Has a website" value="No">No</label></div></fieldset>
 <div class="grid full" data-if="Has a website" data-not="No">
 <label class="full">Website address<input name="Current website" inputmode="url" autocapitalize="none" spellcheck="false"></label>
-<label>Hosting company<select name="Current hosting"><option value="">Choose one</option><option>I’m not sure</option><option>GoDaddy</option><option>Bluehost</option><option>HostGator</option><option>Hostinger</option><option>SiteGround</option><option>WP Engine</option><option>IONOS</option><option>Wix</option><option>Squarespace</option><option>Shopify</option><option>A web designer hosts it</option><option>Other</option></select></label>
+<label data-key="Hosting company">Hosting company (required)<select name="Current hosting"><option value="">Choose one</option><option>I’m not sure</option><option>GoDaddy</option><option>Bluehost</option><option>HostGator</option><option>Hostinger</option><option>SiteGround</option><option>WP Engine</option><option>IONOS</option><option>Wix</option><option>Squarespace</option><option>Shopify</option><option>A web designer hosts it</option><option>Other</option></select></label>
 <label>What it was built with<select name="Current platform"><option value="">Choose one</option><option>I’m not sure</option><option>WordPress</option><option>Wix</option><option>Squarespace</option><option>Shopify</option><option>GoDaddy Website Builder</option><option>Weebly</option><option>Duda</option><option>Custom built</option><option>Other</option></select></label>
-<label class="full" data-if="Current hosting" data-is="Other">Which hosting company?<input name="Other hosting"></label>
-<label>Who can sign in to the hosting?<select name="Hosting account access"><option value="">Choose one</option><option>I can</option><option>Someone at my business</option><option>A past web designer or company</option><option>Nobody we know of</option><option>I’m not sure</option></select></label>
+<p class="tip full" data-if="Current hosting" data-is="I’m not sure">That’s all right. Look for a monthly or yearly hosting bill, or ask whoever built the site. We can often work it out from your website address too.</p>
+<label class="full" data-if="Current hosting" data-is="Other" data-key="Which hosting company?">Which hosting company? (required)<input name="Other hosting"></label>
+<label data-key="Who can sign in to your hosting?">Who can sign in to the hosting? (required)<select name="Hosting account access"><option value="">Choose one</option><option>I can</option><option>Someone at my business</option><option>A past web designer or company</option><option>Nobody we know of</option><option>I’m not sure</option></select></label>
 <label>Their name and contact details, if not you<input name="Hosting account contact"></label>
+<p class="tip full" data-if="Hosting account access" data-is="Nobody we know of|I’m not sure">Thanks for telling us. We’ll help you find out who has access, so nothing on your current website gets lost.</p>
+</div></div></div>
+<div class="grid after">
+<div class="grid full" data-if="Has a website" data-not="No">
 <label>What should we keep?<textarea name="Keep from current site" placeholder="Text, photos, a page that ranks well…"></textarea></label>
 <label>What isn’t working?<textarea name="Problems with current site"></textarea></label>
 </div>
@@ -237,6 +247,11 @@
 </div></fieldset>
 
 <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<div id="needed" tabindex="-1" role="group" aria-labelledby="needed-h" hidden>
+<h3 id="needed-h">Almost there. We need a few more answers.</h3>
+<p>We can’t put your new website online without these, because we use them to connect your domain and move you safely from your current hosting. If you don’t know, choose “I’m not sure” where it’s offered, and we’ll help you find out.</p>
+<ul></ul>
+</div>
 <div class="send">
 <button class="btn" id="send">Send my answers</button>
 <button type="button" class="link" id="copy">Copy my answers</button>
@@ -256,6 +271,6 @@
 <label>Service<input data-part="name"></label>
 <label>Details<textarea data-part="info" placeholder="What’s included, prices if you show them…"></textarea></label>
 </div><button type="button" class="link remove">Remove</button></fieldset></template>
-<script src="js/onboarding.js?v=2" defer></script>
+<script src="js/onboarding.js?v=3" defer></script>
 </body>
 </html>

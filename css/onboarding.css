@@ -67,3 +67,20 @@
   .send .btn{width:100%}
   .onb .top .logo img{width:140px}
 }
+
+/* must-have questions */
+.key{background:#fff6d9;border:2px solid var(--sun);border-radius:22px;padding:24px 26px 28px}
+.key .why{margin-bottom:22px;max-width:40em;text-wrap:pretty}
+.key .why b{display:block;font:600 21px/1.3 var(--head);margin-bottom:6px}
+.key .pick label:not(:has(:checked)){background:#fff}
+.onb .after{margin-top:24px}
+.tip{background:#fff;border-radius:13px;padding:14px 18px;font-size:17px}
+.miss:not(.pick)>:is(input,select),.miss.pick>div>label{box-shadow:0 0 0 3px #b3261e}
+.miss::after{content:"We need this one to launch your website.";font:600 16px/1.3 var(--body);color:#b3261e}
+.miss.pick::after{display:block;margin-top:12px}
+#needed{background:#fff6d9;border:2px solid var(--sun);border-radius:22px;padding:24px 26px;scroll-margin-top:10px}
+#needed:focus{outline:none;box-shadow:none}
+.onb #needed h3{margin:0 0 10px}
+#needed ul{margin-top:12px}
+#needed .link{min-height:44px;text-align:left}
+@media(max-width:620px){.key,#needed{padding:20px 16px 22px}}
