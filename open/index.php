@@ -119,7 +119,8 @@ if (empty($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(16));
 }
 $csrf = (string)$_SESSION['csrf'];
-$notice = '';
+$notice = (string)($_SESSION['notice'] ?? '');
+unset($_SESSION['notice']);
 $error = '';
 
 // Anyone signed in here is Ron, so exempt this connection's IP from the
@@ -166,9 +167,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'send'
                     'saved_to_sent' => $savedToSent,
                 ];
                 cloud9_save_registry($registry);
-                $notice = 'Tracked email sent to ' . $to . '.'
+                $_SESSION['notice'] = 'Tracked email sent to ' . $to . '.'
                     . ($savedToSent ? ' A copy is in the hello@ Sent folder.'
                                      : ' Warning: the copy could not be saved to the Sent folder.');
+                // Redirect after POST so reloading the dashboard can never
+                // resubmit the send form and duplicate the email.
+                header('Location: /open/', true, 303);
+                exit;
             }
         }
     }
@@ -192,7 +197,7 @@ $statsFor = function (string $id) use ($byEmail): array {
     }
     usort($opens, fn($a, $b) => ($a['ts'] ?? 0) <=> ($b['ts'] ?? 0));
     usort($clicks, fn($a, $b) => ($a['ts'] ?? 0) <=> ($b['ts'] ?? 0));
-    $realOpens = array_filter($opens, fn($o) => empty($o['machine']));
+    $realOpens = array_filter($opens, fn($o) => empty($o['machine']) && !cloud9_machine_open((string)($o['ua'] ?? ''), (string)($o['ip'] ?? '')));
     return [
         'opens' => $opens,
         'clicks' => $clicks,
@@ -242,7 +247,7 @@ if ($detailId !== '') {
             echo '<tr><td>' . $openNo-- . '</td><td>' . h(fmt_ts((int)($o['ts'] ?? 0))) . '</td><td>' . h($o['ip'] ?? '')
                 . '</td><td>' . h(cloud9_device_label((string)($o['ua'] ?? '')))
                 . '<div class="small">' . h($o['ua'] ?? '') . '</div></td><td>'
-                . (!empty($o['machine']) ? '<span class="pill amber">possible machine</span>'
+                . ((!empty($o['machine']) || cloud9_machine_open((string)($o['ua'] ?? ''), (string)($o['ip'] ?? ''))) ? '<span class="pill amber">possible machine</span>'
                                           : '<span class="pill">likely human</span>')
                 . '</td></tr>';
         }
@@ -337,7 +342,7 @@ if (!$activity) {
     echo '<table><tr><th>When</th><th>Event</th><th>Email</th><th>Device</th></tr>';
     foreach (array_slice($activity, 0, 50) as $ev) {
         $r = $registryById[(string)($ev['email_id'] ?? '')] ?? null;
-        $label = ($ev['type'] ?? '') === 'click' ? 'Link click' : (!empty($ev['machine']) ? 'Open (possible machine)' : 'Open (likely human)');
+        $label = ($ev['type'] ?? '') === 'click' ? 'Link click' : ((!empty($ev['machine']) || cloud9_machine_open((string)($ev['ua'] ?? ''), (string)($ev['ip'] ?? ''))) ? 'Open (possible machine)' : 'Open (likely human)');
         echo '<tr><td>' . h(fmt_ts((int)($ev['ts'] ?? 0))) . '</td><td>' . h($label) . '</td><td>'
             . ($r ? '<a href="/open/?id=' . h($r['id']) . '">' . h($r['subject']) . '</a><div class="small">to ' . h($r['to']) . '</div>' : '—')
             . '</td><td>' . h(cloud9_device_label((string)($ev['ua'] ?? ''))) . '</td></tr>';

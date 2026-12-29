@@ -183,6 +183,15 @@ function cloud9_machine_open(string $ua, string $ip): bool
             return true;
         }
     }
+    // Gmail also fetches images from Google IP ranges with a spoofed old
+    // Chrome/Edge user agent and no proxy marker (seen Dec 28, 2026 from
+    // 66.249.90.x). Treat Google-range fetches as possible machine opens.
+    $googlePrefixes = ['66.249.', '66.102.', '64.233.', '72.14.', '74.125.', '173.194.', '209.85.', '216.58.', '216.239.'];
+    foreach ($googlePrefixes as $p) {
+        if (str_starts_with($ip, $p)) {
+            return true;
+        }
+    }
     return false;
 }
 
