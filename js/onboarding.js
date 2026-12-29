@@ -3,7 +3,7 @@
 'use strict';
 const CONFIG = {
   email: 'hello@cloud9sites.com',
-  formEndpoint: 'https://formsubmit.co/ajax/5bf0a57fcc8e82c3c87b1fdf62d1b352' // same inbox as the contact form in main.js
+  formEndpoint: 'https://formsubmit.co/ajax/4a569a7b039c5bcb79ac2996a80d9726' // Ron's own inbox, not the one the contact form uses
 };
 const KEY = 'c9-client-form';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -81,7 +81,7 @@ form.onsubmit = async e => {
   data.set('_subject', 'New client form: ' + got.get('Business name'));
   data.set('_template', 'table');
   data.set('_captcha', 'false');
-  send.disabled = true; say.textContent = 'Sending…';
+  send.disabled = true; say.textContent = 'Sending. This can take up to two minutes, so please keep this page open.';
   try {
     const r = await fetch(CONFIG.formEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
     const j = await r.json();
