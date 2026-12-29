@@ -1,0 +1,69 @@
+/* New client form (client-onboarding.html). Colours and type come from style.css. */
+.onb .top .link{margin-left:auto;margin-right:18px;white-space:nowrap;text-decoration:none}
+.onb .whead{padding:140px 0 110px}
+.onb .whead>img{animation:none}
+.onb .whead h1{max-width:13em;margin-bottom:18px}
+.onb .body{margin-top:-1px;padding-block:20px 110px}
+.onb .body>.wrap{display:grid;grid-template-columns:250px minmax(0,820px);gap:40px 70px;align-items:start}
+.onb [hidden]{display:none!important}
+
+.toc{position:sticky;top:110px}
+.toc a{display:flex;align-items:center;min-height:44px;padding:4px 16px;margin-left:-16px;border-radius:14px;text-decoration:none;font:500 17px/1.25 var(--head)}
+@media(hover:hover){.toc a:hover{background:var(--mist)}}
+
+#onboard{display:grid;gap:64px}
+.onb fieldset{border:0;margin:0;padding:0}
+#onboard>fieldset{scroll-margin-top:10px}
+#onboard>fieldset>legend{padding:0;font:600 clamp(30px,3.2vw,42px)/1.1 var(--head);letter-spacing:-.02em}
+.onb .hint{margin:10px 0 24px;color:var(--soft);max-width:38em;text-wrap:pretty}
+.onb legend+.grid{margin-top:24px}
+.onb #onboard h3{font-size:24px;margin:38px 0 18px}
+.note{display:grid;gap:8px;background:var(--mist);border-radius:20px;padding:22px 26px}
+
+.onb .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 22px}
+.onb .full{grid-column:1/-1}
+.onb .grid label:not(.pick label){display:grid;gap:6px;align-content:start;font:600 17px/1.3 var(--head)}
+#onboard :is(input:not([type=radio],[type=checkbox]),select,textarea){width:100%;min-height:52px;border:2px solid #7d93a8;border-radius:13px;background:#fff;padding:11px 15px;font:400 17px/1.4 var(--body)}
+#onboard textarea{min-height:100px;resize:vertical}
+#onboard ::placeholder{color:#5b6e83;opacity:1}
+#onboard :is(input,select,textarea):focus{outline:3px solid var(--cyan);outline-offset:0;border-color:var(--navy);box-shadow:none}
+
+/* choices */
+.pick legend{padding:0;margin-bottom:10px;font:600 17px/1.3 var(--head)}
+.pick>div{display:flex;flex-wrap:wrap;gap:10px}
+.pick label{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 18px 8px 14px;border-radius:14px;background:var(--mist);cursor:pointer;font:500 17px/1.25 var(--head)}
+@media(hover:hover){.pick label:hover{background:#c9ecfd}}
+.pick label:has(:checked){background:var(--blue);color:#fff}
+.pick input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--navy)}
+.pick label:has(:focus-visible){outline:3px solid var(--navy);outline-offset:2px}
+
+/* services */
+#services{display:grid;gap:30px}
+.svcrow legend{padding:0;margin-bottom:12px;font:600 20px/1.3 var(--head)}
+.onb .svcrow legend+.grid{margin-top:0}
+.svcrow .link{min-height:44px;font-size:16px;margin-top:4px}
+.onb .btn.add{margin-top:20px;background:var(--mist)}
+@media(hover:hover){.onb .btn.add:hover{background:#c9ecfd}}
+
+.ways{margin-bottom:26px}
+.ways summary{font-size:20px;padding:18px 0}
+.ways ol{list-style:decimal;padding:0 40px 24px 24px;display:grid;gap:6px}
+
+.send{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px}
+.send .done{flex:1 0 100%}
+#thanks{grid-column:1/-1;padding-block:20px 60px;scroll-margin-top:20px}
+#thanks:focus{outline:none;box-shadow:none}
+#thanks h2{max-width:12em;margin-bottom:22px}
+.onb footer{padding-block:10px 40px}
+.onb footer .copy{margin:0;border:0}
+
+@media(max-width:1000px){
+  .onb .body>.wrap{grid-template-columns:minmax(0,1fr)}
+  .toc{display:none}
+}
+@media(max-width:820px){.onb .whead{padding:112px 0 90px}.onb footer{padding-bottom:40px}}
+@media(max-width:620px){
+  .onb .grid{grid-template-columns:minmax(0,1fr)}
+  .send .btn{width:100%}
+  .onb .top .logo img{width:140px}
+}
