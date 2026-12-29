@@ -145,11 +145,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'send'
             if (!$sent['ok']) {
                 $error = $sent['error'];
             } else {
-                // Save a copy to the mailbox Sent folder so the mailbox stays complete.
+                // Save an UNTRACKED copy to the Sent folder (same Message-ID,
+                // direct links, no pixel) so Ron opening his own copy never
+                // counts as a recipient open/click, even via Gmail's proxy.
+                $sentCopy = cloud9_build_tracked_message($cfg, $id, $to, $subject, $body, false, $built['message_id']);
                 $savedToSent = false;
                 $imap = cloud9_imap($cfg);
                 if ($imap !== null) {
-                    $savedToSent = $imap->append(cloud9_sent_folder($imap, $cfg), $built['message']);
+                    $savedToSent = $imap->append(cloud9_sent_folder($imap, $cfg), $sentCopy['message']);
                     $imap->close();
                 }
                 $registry = cloud9_registry();

@@ -602,24 +602,30 @@ function cloud9_smtp_send(array $cfg, string $to, string $subject, string $messa
     return ['ok' => true, 'error' => ''];
 }
 
-function cloud9_build_tracked_message(array $cfg, string $id, string $to, string $subject, string $body): array
+function cloud9_build_tracked_message(array $cfg, string $id, string $to, string $subject, string $body, bool $tracked = true, ?string $messageId = null): array
 {
     $from = (string)($cfg['mailbox_user'] ?? 'hello@cloud9sites.com');
-    $messageId = $id . '.' . time() . '@cloud9sites.com';
+    $messageId = $messageId ?? ($id . '.' . time() . '@cloud9sites.com');
     $boundary = 'cloud9-' . bin2hex(random_bytes(12));
     $pixelSig = cloud9_sign($cfg, 'pixel:' . $id);
     $pixelUrl = 'https://cloud9sites.com/open/p.php?e=' . $id . '&s=' . $pixelSig;
 
     $htmlBody = htmlspecialchars($body, ENT_QUOTES, 'UTF-8');
     // Track links in the HTML part; the plain-text part keeps the real URLs.
-    $htmlBody = preg_replace_callback('#https?://[^\s<]+#', function ($m) use ($cfg, $id) {
+    // The untracked variant (for the Sent-folder copy) keeps direct links and
+    // no pixel, so Ron opening his own copy never counts as a recipient open
+    // or click — even through Gmail's image proxy, which hides his IP.
+    $htmlBody = preg_replace_callback('#https?://[^\s<]+#', function ($m) use ($cfg, $id, $tracked) {
         $url = html_entity_decode($m[0], ENT_QUOTES, 'UTF-8');
         $trimmed = rtrim($url, '.,)');
         $suffix = substr($url, strlen($trimmed));
-        $sig = cloud9_sign($cfg, 'click:' . $id . ':' . $trimmed);
-        $tracked = 'https://cloud9sites.com/open/c.php?e=' . $id
-            . '&u=' . cloud9_b64url($trimmed) . '&s=' . $sig;
-        return '<a href="' . htmlspecialchars($tracked, ENT_QUOTES, 'UTF-8') . '">'
+        $href = $trimmed;
+        if ($tracked) {
+            $sig = cloud9_sign($cfg, 'click:' . $id . ':' . $trimmed);
+            $href = 'https://cloud9sites.com/open/c.php?e=' . $id
+                . '&u=' . cloud9_b64url($trimmed) . '&s=' . $sig;
+        }
+        return '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '">'
             . htmlspecialchars($trimmed, ENT_QUOTES, 'UTF-8') . '</a>' . $suffix;
     }, $htmlBody);
     $paragraphs = '';
@@ -628,7 +634,7 @@ function cloud9_build_tracked_message(array $cfg, string $id, string $to, string
     }
     $html = "<!DOCTYPE html>\n<html><body style=\"font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a\">\n"
         . $paragraphs
-        . '<img src="' . $pixelUrl . '" width="1" height="1" alt="" style="display:none">'
+        . ($tracked ? '<img src="' . $pixelUrl . '" width="1" height="1" alt="" style="display:none">' : '')
         . "\n</body></html>";
 
     $headers = [
