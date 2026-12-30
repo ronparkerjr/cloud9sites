@@ -272,6 +272,7 @@ footer .ask :focus-visible{box-shadow:none}
 .whead .wrap{position:relative;z-index:1}
 .whead h1{font-size:clamp(40px,4.8vw,80px);margin-bottom:12px}
 .whead>img{position:absolute;max-width:none;width:36vw;min-width:380px;right:-3vw;top:50px;animation:sail 50s linear -36s infinite;will-change:transform}
+@media(max-width:1060px){.whead>img{display:none}} /* no room beside the heading */
 /* off the right edge, then back in from the left; the delay starts it on the right */
 @keyframes sail{from{transform:translateX(-104vw)}to{transform:translateX(34vw)}}
 .wgrid .bank{top:-130px;height:130px;overflow:hidden;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent calc(100% - 4px));mask:linear-gradient(#000 calc(100% - 26px),transparent calc(100% - 4px))}
