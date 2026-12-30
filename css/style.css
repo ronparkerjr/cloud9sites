@@ -367,8 +367,8 @@ footer address .tel{font:600 28px/1.2 var(--head)}
 .calm .puff,.calm .hop,.calm .pass{display:none}
 
 @media(max-width:1240px){.alt{display:none}}
-@media(max-width:1420px){.top{gap:16px}.top nav{gap:0}.top nav a{padding:0 11px}}
-@media(max-width:1280px){
+@media(max-width:1320px){.top{gap:16px}.top nav{gap:0}.top nav a{padding:0 11px}}
+@media(max-width:1200px){
   .burger{display:block}
   .top .btn{margin-left:auto}
   .top{gap:10px}
