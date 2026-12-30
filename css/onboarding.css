@@ -1,9 +1,9 @@
 /* New client form (client-onboarding.html). Colours and type come from style.css. */
 .onb .top .link{margin-left:auto;margin-right:18px;white-space:nowrap;text-decoration:none}
-.onb .whead{padding:140px 0 110px}
+.onb .whead{padding:140px 0 84px}
 .onb .whead>img{animation:none}
 .onb .whead h1{max-width:13em;margin-bottom:18px}
-.onb .body{margin-top:-1px;padding-block:20px 110px}
+.onb .body{margin-top:-1px;padding-block:8px var(--sec)}
 .onb .body>.wrap{display:grid;grid-template-columns:250px minmax(0,820px);gap:40px 70px;align-items:start}
 .onb [hidden]{display:none!important}
 
@@ -54,14 +54,14 @@
 #thanks{grid-column:1/-1;padding-block:20px 60px;scroll-margin-top:20px}
 #thanks:focus{outline:none;box-shadow:none}
 #thanks h2{max-width:12em;margin-bottom:22px}
-.onb footer{padding-block:10px 40px}
+.onb footer{padding-block:8px 24px}
 .onb footer .copy{margin:0;border:0}
 
 @media(max-width:1000px){
   .onb .body>.wrap{grid-template-columns:minmax(0,1fr)}
   .toc{display:none}
 }
-@media(max-width:820px){.onb .whead{padding:112px 0 90px}.onb footer{padding-bottom:40px}}
+@media(max-width:820px){.onb .whead{padding:112px 0 80px}.onb footer{padding-bottom:40px}}
 @media(max-width:620px){
   .onb .grid{grid-template-columns:minmax(0,1fr)}
   .send .btn{width:100%}
