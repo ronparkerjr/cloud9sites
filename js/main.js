@@ -49,7 +49,7 @@ if (nameIn) {
   bizField.oninput = () => setName(bizField.value, bizField);
   $('.name').onsubmit = e => { e.preventDefault(); goAsk(); };
 }
-/* Every consultation button goes straight to the form and holds it there while the page settles,
+/* every quote button goes straight to the form and holds it there while the page settles,
    until the visitor scrolls, taps or types. A long smooth scroll could be cut short partway. */
 function goAsk() {
   const form = $('form.ask'), until = performance.now() + 2500, evs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
@@ -218,7 +218,7 @@ const cast = $('.cast');
 const ticked = () => $$('.ticks input:checked').map(i => i.value);
 if (cast) {
   const V = [
-    ['Clear skies', 'Nothing ticked, so your site may be in good shape. Tick anything that sounds familiar and watch the weather.', 'Book a free consultation'],
+    ['Clear skies', 'Nothing ticked, so your site may be in good shape. Tick anything that sounds familiar and watch the weather.', 'Get a free quote'],
     ['Partly cloudy', 'A good base with a few clouds hanging around. These are usually quick to talk through.', 'Brighten my website'],
     ['Overcast', 'Visitors are probably getting stuck, and some will give up. This is worth fixing soon.', 'Clear my skies'],
     ['Thunderstorms', 'Your website is likely working against you. The good news is that this is exactly what we fix.', 'Get me out of this storm']
@@ -325,7 +325,7 @@ if (ask) ask.onsubmit = async e => {
     btn.disabled = true; say.textContent = 'Sending…';
     const slow = setTimeout(() => say.textContent = 'Still sending. Please keep this page open for a moment.', 6000);
     data.delete('website');
-    data.set('_subject', 'Free consultation request: ' + (data.get('business') || data.get('name')));
+    data.set('_subject', 'Free quote request: ' + (data.get('business') || data.get('name')));
     data.set('_template', 'table');
     data.set('_captcha', 'false');
     try {
@@ -346,7 +346,7 @@ if (ask) ask.onsubmit = async e => {
   }
   const f = k => data.get(k) || '-';
   const body = `Name: ${f('name')}\nBusiness: ${f('business')}\nEmail: ${f('email')}\nPhone: ${f('phone')}\nNeeds: ${f('need')}\n\n${f('message')}`;
-  location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent('Free consultation: ' + (data.get('business') || data.get('name')))}&body=${encodeURIComponent(body)}`;
+  location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent('Free quote request: ' + (data.get('business') || data.get('name')))}&body=${encodeURIComponent(body)}`;
   say.textContent = `Your email app should now be open with everything filled in. Press send there to finish. If nothing opened, write to ${CONFIG.email}.`;
 };
 

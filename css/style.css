@@ -51,7 +51,7 @@ section{position:relative}
 .top nav{display:flex;gap:4px;margin-left:auto}
 .top nav a,.top .btn{white-space:nowrap;flex:none}
 .top nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;font:500 17px/1 var(--head);border-radius:99px}
-/* underline in the consultation button's blue: hovered item, and the page or section you are in */
+/* underline in the quote button's blue: hovered item, and the page or section you are in */
 .top nav span{position:relative;padding-block:8px}
 .top nav span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:var(--blue);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 .top nav [aria-current] span::after,.top nav a:focus-visible span::after{transform:none}
@@ -219,7 +219,7 @@ details p{padding:0 40px 28px 0;max-width:38em}
 .end .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px 70px;align-items:start}
 .end h2{font-size:clamp(42px,5.6vw,88px);margin-bottom:22px;overflow-wrap:anywhere}
 .end .shop{max-width:520px;margin-top:20px}
-/* every consultation button lands here, so the whole form fits under the menu on a laptop */
+/* every quote button lands here, so the whole form fits under the menu on a laptop */
 form.ask{scroll-margin-top:4px;background:#fff;color:var(--navy);border-radius:30px;padding:clamp(22px,2.2vw,32px) clamp(22px,2.6vw,38px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
 .ask label{display:grid;gap:5px;font:600 16px/1.3 var(--head);align-content:start}
 .ask .full{grid-column:1/-1}
