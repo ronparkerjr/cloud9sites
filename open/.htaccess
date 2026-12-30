@@ -3,3 +3,7 @@ DirectoryIndex index.php
 <FilesMatch "^lib\.php$">
     Require all denied
 </FilesMatch>
+# Pass the Authorization header through to PHP (api.php needs the Bearer key)
+RewriteEngine On
+RewriteCond %{HTTP:Authorization} ^(.+)$
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]

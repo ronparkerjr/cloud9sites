@@ -129,6 +129,27 @@ $error = '';
 $myIp = cloud9_client_ip();
 $myIpExempt = cloud9_exempt_ip($myIp);
 
+// ---- Create / replace the Muse API connection key ----
+$newApiKey = (string)($_SESSION['new_api_key'] ?? '');
+unset($_SESSION['new_api_key']);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'create_api_key') {
+    if (!hash_equals($csrf, (string)($_POST['csrf'] ?? ''))) {
+        $error = 'Form expired. Reload and try again.';
+    } else {
+        $created = cloud9_api_token_create();
+        if ($created === null) {
+            $error = 'Could not create the connection key on the server.';
+        } else {
+            // Shown once on the next page load, then removed from the session.
+            // Only its hash is stored on the server.
+            $_SESSION['new_api_key'] = $created;
+            $_SESSION['notice'] = 'New Muse connection key created. Copy it below and paste it into the secure card in your Muse chat — it is shown only once, and any older key no longer works.';
+            header('Location: /open/', true, 303);
+            exit;
+        }
+    }
+}
+
 // ---- Send a tracked email ----
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'send') {
     if (!hash_equals($csrf, (string)($_POST['csrf'] ?? ''))) {
@@ -159,9 +180,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'send'
                 $registry = cloud9_registry();
                 $registry[] = [
                     'id' => $id,
+                    'from' => 'hello@cloud9sites.com',
                     'to' => $to,
                     'subject' => $subject,
                     'body' => $body,
+                    'channel' => 'hello',
+                    'status' => 'sent',
                     'sent_at' => time(),
                     'message_id' => $built['message_id'],
                     'saved_to_sent' => $savedToSent,
@@ -227,8 +251,14 @@ if ($detailId !== '') {
         exit;
     }
     $st = $statsFor($detailId);
+    $rowFrom = (string)($row['from'] ?? 'hello@cloud9sites.com');
+    $rowPending = (($row['status'] ?? 'sent') === 'pending');
     echo '<h1>' . h($row['subject']) . '</h1>'
-        . '<p class="sub">To ' . h($row['to']) . ' · Sent ' . h(fmt_ts((int)$row['sent_at'])) . '</p>'
+        . '<p class="sub">From ' . h($rowFrom) . ' · To ' . h($row['to']) . ' · '
+        . ($rowPending
+            ? 'Prepared ' . h(fmt_ts((int)($row['registered_at'] ?? 0))) . ' — not confirmed sent yet'
+            : 'Sent ' . h(fmt_ts((int)$row['sent_at'])))
+        . '</p>'
         . '<div class="cards">'
         . '<div class="card"><b>' . $st['open_count'] . '</b><span>opens (' . $st['real_open_count'] . ' likely human)</span></div>'
         . '<div class="card"><b>' . count($st['clicks']) . '</b><span>link clicks</span></div>'
@@ -274,7 +304,9 @@ if ($detailId !== '') {
             && (int)($m['ts'] ?? 0) >= (int)$row['sent_at'] - 300;
     });
     echo '<h2>Replies</h2>';
-    if (!$replies) {
+    if (($row['channel'] ?? 'hello') === 'gmail') {
+        echo '<p class="small">Replies to this email go to ' . h($rowFrom) . ' in Gmail, so they are not checked here.</p>';
+    } elseif (!$replies) {
         echo '<p class="small">No reply from this recipient in the hello@ inbox yet.</p>';
     } else {
         echo '<table><tr><th>When</th><th>From</th><th>Subject</th></tr>';
@@ -308,7 +340,7 @@ foreach ($registry as $r) {
 
 page_head('Open — Cloud 9 Sites');
 echo '<div class="top"><div><h1>Cloud 9 Sites — Open</h1>'
-    . '<p class="sub">Sent mail from hello@cloud9sites.com, live from the mailbox, with open and click statistics.'
+    . '<p class="sub">Sent mail from hello@cloud9sites.com (live from the mailbox) plus tracked sends from trycloud9sites@gmail.com, with open and click statistics.'
     . ($myIpExempt ? '<br>Your current IP (' . h($myIp) . ') is exempt — your own opens and clicks are not counted.' : '')
     . '</p></div>'
     . '<div><a href="/open/?refresh=1">Refresh mailbox</a> · <a href="/open/?logout=1">Sign out</a></div></div>';
@@ -317,6 +349,16 @@ if ($notice !== '') {
 }
 if ($error !== '') {
     echo '<div class="err">' . h($error) . '</div>';
+}
+if ($newApiKey !== '') {
+    echo '<div class="box" style="border-color:#0055e5;margin:14px 0">'
+        . '<b>Your new Muse connection key — shown only once</b>'
+        . '<p class="small">Copy it and paste it into the secure card in your Muse chat. '
+        . 'Do not paste it into a normal chat message, email, or anywhere else. '
+        . 'If you lose it, create a new one below (the old one stops working).</p>'
+        . '<input type="text" readonly value="' . h($newApiKey) . '" onclick="this.select()" '
+        . 'style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #bcd;border-radius:8px;font:14px monospace">'
+        . '</div>';
 }
 if (($sent['error'] ?? '') !== '') {
     echo '<div class="err">' . h($sent['error']) . ' Showing the last saved list, if any.</div>';
@@ -354,36 +396,58 @@ echo '<h2>Sent email</h2>';
 if (!$sent['rows'] && !$registry) {
     echo '<p class="small">Nothing sent yet.</p>';
 } else {
-    echo '<table><tr><th>Sent</th><th>To</th><th>Subject</th><th>Opens</th><th>Clicks</th><th>Last activity</th></tr>';
+    echo '<table><tr><th>Sent</th><th>From</th><th>To</th><th>Subject</th><th>Opens</th><th>Clicks</th><th>Last activity</th></tr>';
+    // One combined list, newest first: hello@ mailbox rows plus tracked
+    // registry rows that are not in that mailbox (Gmail sends, pending).
+    $listRows = [];
     $shown = [];
     foreach ($sent['rows'] as $row) {
         $tracked = $registryByMessageId[$row['message_id']] ?? null;
         if ($tracked) {
             $shown[$tracked['id']] = true;
-            $st = $statsFor((string)$tracked['id']);
-            $last = max((int)$st['last_open'],
-                $st['clicks'] ? (int)$st['clicks'][count($st['clicks']) - 1]['ts'] : 0);
-            echo '<tr><td>' . h(fmt_ts((int)$row['ts'])) . '</td><td>' . h($row['to'])
-                . '</td><td><a href="/open/?id=' . h($tracked['id']) . '">' . h($row['subject']) . '</a> '
-                . '<span class="pill">tracked</span></td><td>' . $st['open_count']
-                . ' <span class="small">(' . $st['real_open_count'] . ' human)</span></td><td>'
-                . count($st['clicks']) . '</td><td>' . h(fmt_ts($last)) . '</td></tr>';
-        } else {
-            echo '<tr><td>' . h(fmt_ts((int)$row['ts'])) . '</td><td>' . h($row['to'])
-                . '</td><td>' . h($row['subject']) . ' <span class="pill grey">not tracked</span></td>'
-                . '<td>—</td><td>—</td><td>—</td></tr>';
         }
+        $listRows[] = [
+            'ts' => (int)$row['ts'],
+            'from' => 'hello@cloud9sites.com',
+            'to' => $row['to'],
+            'subject' => $row['subject'],
+            'tracked' => $tracked,
+        ];
     }
-    // Tracked emails whose Sent copy is missing from the mailbox list.
-    foreach (array_reverse($registry) as $r) {
+    foreach ($registry as $r) {
         if (isset($shown[$r['id']])) {
             continue;
         }
-        $st = $statsFor((string)$r['id']);
-        echo '<tr><td>' . h(fmt_ts((int)$r['sent_at'])) . '</td><td>' . h($r['to'])
-            . '</td><td><a href="/open/?id=' . h($r['id']) . '">' . h($r['subject']) . '</a> '
-            . '<span class="pill">tracked</span></td><td>' . $st['open_count']
-            . '</td><td>' . count($st['clicks']) . '</td><td>' . h(fmt_ts((int)$st['last_open'])) . '</td></tr>';
+        $listRows[] = [
+            'ts' => (int)($r['sent_at'] ?? 0) > 0 ? (int)$r['sent_at'] : (int)($r['registered_at'] ?? 0),
+            'from' => (string)($r['from'] ?? 'hello@cloud9sites.com'),
+            'to' => $r['to'],
+            'subject' => $r['subject'],
+            'tracked' => $r,
+        ];
+    }
+    usort($listRows, fn($a, $b) => $b['ts'] <=> $a['ts']);
+    foreach ($listRows as $row) {
+        $tracked = $row['tracked'];
+        if ($tracked) {
+            $st = $statsFor((string)$tracked['id']);
+            $last = max((int)$st['last_open'],
+                $st['clicks'] ? (int)$st['clicks'][count($st['clicks']) - 1]['ts'] : 0);
+            $pending = (($tracked['status'] ?? 'sent') === 'pending');
+            echo '<tr><td>' . h(fmt_ts((int)$row['ts'])) . '</td><td>' . h($row['from'])
+                . '</td><td>' . h($row['to'])
+                . '</td><td><a href="/open/?id=' . h($tracked['id']) . '">' . h($row['subject']) . '</a> '
+                . ($pending ? '<span class="pill amber">prepared — not confirmed sent</span>'
+                            : '<span class="pill">tracked</span>')
+                . '</td><td>' . $st['open_count']
+                . ' <span class="small">(' . $st['real_open_count'] . ' human)</span></td><td>'
+                . count($st['clicks']) . '</td><td>' . h(fmt_ts($last)) . '</td></tr>';
+        } else {
+            echo '<tr><td>' . h(fmt_ts((int)$row['ts'])) . '</td><td>' . h($row['from'])
+                . '</td><td>' . h($row['to'])
+                . '</td><td>' . h($row['subject']) . ' <span class="pill grey">not tracked</span></td>'
+                . '<td>—</td><td>—</td><td>—</td></tr>';
+        }
     }
     echo '</table>';
     echo '<p class="small">Opens are directional: Apple Mail may pre-load the tracking image (possible machine opens are labelled), '
@@ -398,6 +462,22 @@ echo '<h2>Send a tracked email</h2>'
     . '<label for="subject">Subject</label><input id="subject" type="text" name="subject" required>'
     . '<label for="body">Message</label><textarea id="body" name="body" rows="16" required></textarea>'
     . '<p class="small">Sent from hello@cloud9sites.com with open and link-click tracking. '
-    . 'Links in the message are tracked automatically; a copy is saved to the Sent folder.</p>'
+    . 'Links in the message are tracked automatically; a copy is saved to the Sent folder. '
+    . 'For a tracked send from trycloud9sites@gmail.com, ask Muse to send it — Muse registers it here first, then sends it through Gmail.</p>'
     . '<button type="submit">Send tracked email</button></form>';
+
+$apiKeyRecord = cloud9_api_token_record();
+echo '<h2>Muse connection for Gmail tracking</h2>'
+    . '<div class="box">'
+    . '<p class="small" style="margin-top:0">This key lets Muse register tracked emails sent from '
+    . 'trycloud9sites@gmail.com so they appear above with open and click statistics. '
+    . ($apiKeyRecord
+        ? 'A key was created ' . h(fmt_ts((int)($apiKeyRecord['created_at'] ?? 0))) . '. Creating a new one replaces it — Muse will need the new key saved again.'
+        : 'No key has been created yet.')
+    . '</p>'
+    . '<form method="post">'
+    . '<input type="hidden" name="action" value="create_api_key">'
+    . '<input type="hidden" name="csrf" value="' . h($csrf) . '">'
+    . '<button type="submit">' . ($apiKeyRecord ? 'Create a replacement key' : 'Create connection key') . '</button>'
+    . '</form></div>';
 page_foot();

@@ -107,6 +107,37 @@ function cloud9_save_registry(array $rows): bool
     return cloud9_write_json('emails.json', array_values($rows));
 }
 
+// ---------- Muse API connection key ----------
+// Only the SHA-256 hash is stored (private folder). The key itself is shown
+// once in the dashboard when created, then saved by Ron into Muse's Secure
+// Vault; Muse's helper sends it as a Bearer token to /open/api.php.
+
+function cloud9_api_token_record(): ?array
+{
+    $row = cloud9_read_json('api-token.json', null);
+    return is_array($row) && !empty($row['hash']) ? $row : null;
+}
+
+/** Create (or replace) the API key. Returns the plain key, shown once. */
+function cloud9_api_token_create(): ?string
+{
+    $token = 'c9_' . bin2hex(random_bytes(24));
+    $ok = cloud9_write_json('api-token.json', [
+        'hash' => hash('sha256', $token),
+        'created_at' => time(),
+    ]);
+    return $ok ? $token : null;
+}
+
+function cloud9_api_token_ok(string $token): bool
+{
+    $row = cloud9_api_token_record();
+    if ($row === null || $token === '') {
+        return false;
+    }
+    return hash_equals((string)$row['hash'], hash('sha256', $token));
+}
+
 function cloud9_sign(array $cfg, string $data): string
 {
     return substr(hash_hmac('sha256', $data, (string)($cfg['secret'] ?? '')), 0, 32);
@@ -611,11 +642,13 @@ function cloud9_smtp_send(array $cfg, string $to, string $subject, string $messa
     return ['ok' => true, 'error' => ''];
 }
 
-function cloud9_build_tracked_message(array $cfg, string $id, string $to, string $subject, string $body, bool $tracked = true, ?string $messageId = null): array
+/**
+ * HTML version of a plain-text body with tracked links and (optionally)
+ * the open-tracking pixel. Used for hello@ SMTP sends and for tracked
+ * Gmail sends registered through /open/api.php.
+ */
+function cloud9_tracked_html(array $cfg, string $id, string $body, bool $tracked = true): string
 {
-    $from = (string)($cfg['mailbox_user'] ?? 'hello@cloud9sites.com');
-    $messageId = $messageId ?? ($id . '.' . time() . '@cloud9sites.com');
-    $boundary = 'cloud9-' . bin2hex(random_bytes(12));
     $pixelSig = cloud9_sign($cfg, 'pixel:' . $id);
     $pixelUrl = 'https://cloud9sites.com/open/p.php?e=' . $id . '&s=' . $pixelSig;
 
@@ -641,10 +674,18 @@ function cloud9_build_tracked_message(array $cfg, string $id, string $to, string
     foreach (preg_split("/\n\s*\n/", trim($htmlBody)) as $para) {
         $paragraphs .= '<p style="margin:0 0 14px">' . str_replace("\n", "<br>\n", trim($para)) . "</p>\n";
     }
-    $html = "<!DOCTYPE html>\n<html><body style=\"font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a\">\n"
+    return "<!DOCTYPE html>\n<html><body style=\"font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a\">\n"
         . $paragraphs
         . ($tracked ? '<img src="' . $pixelUrl . '" width="1" height="1" alt="" style="display:none">' : '')
         . "\n</body></html>";
+}
+
+function cloud9_build_tracked_message(array $cfg, string $id, string $to, string $subject, string $body, bool $tracked = true, ?string $messageId = null, ?string $from = null): array
+{
+    $from = $from ?? (string)($cfg['mailbox_user'] ?? 'hello@cloud9sites.com');
+    $messageId = $messageId ?? ($id . '.' . time() . '@cloud9sites.com');
+    $boundary = 'cloud9-' . bin2hex(random_bytes(12));
+    $html = cloud9_tracked_html($cfg, $id, $body, $tracked);
 
     $headers = [
         'From: Ron Parker <' . $from . '>',
