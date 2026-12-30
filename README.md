@@ -4,6 +4,7 @@ Website for cloud9sites.com. Plain HTML, CSS and JavaScript with no build step.
 
 - `index.html`: home page
 - `work.html`: full portfolio
+- `reviews.html`: Google reviews of the owner’s other web design business. Reviews that name that business are left out, and the intro says where the reviews come from
 - `web-design.html`, `website-redesign.html`, `local-seo.html`, `website-hosting.html`, `google-ads.html`, `app-development.html`: service pages
 - `client-onboarding.html`: form to send new clients after the sale, with its own `css/onboarding.css` and `js/onboarding.js`. It is not linked from the site and is hidden from search engines, so leave it out of `sitemap.xml` and `llms.txt`
 - `robots.txt`, `sitemap.xml`, `llms.txt`: files for search engines and AI assistants
